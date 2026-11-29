@@ -44,9 +44,9 @@ test('where to watch maps networks to my services', () => {
   assert.deepEqual(nbc.options[0].services, ['YouTube TV', 'Peacock']);
   const usa = whereToWatch([{ name: 'USA Net' }], MY_SERVICES);
   assert.equal(usa.options[0].network, 'USA Network');
-  const apple = whereToWatch([{ name: 'Apple TV' }], MY_SERVICES);
-  assert.equal(apple.status, 'none');
-  assert.equal(apple.label, 'Not on your services');
+  const dazn = whereToWatch([{ name: 'DAZN' }], MY_SERVICES);
+  assert.equal(dazn.status, 'none');
+  assert.equal(dazn.label, 'Not on your services');
   const peacock = whereToWatch([{ name: 'Peacock' }], MY_SERVICES);
   assert.equal(peacock.label, 'Peacock');
   const noTv = whereToWatch([], MY_SERVICES);
@@ -139,7 +139,20 @@ test('WNBA networks map to your services; Paramount+ Essential keeps only NFL on
   const local = whereToWatch([{ name: 'Spectrum Sports Net', market: 'home' }, { name: 'WNBA League Pass', market: 'away' }], MY_SERVICES, 'wnba');
   assert.equal(local.status, 'none');
   assert.equal(local.label, 'Not on your services (local TV)');
-  assert.equal(whereToWatch([{ name: 'Apple TV', market: 'national' }], MY_SERVICES, 'mls').label, 'Not on your services');
+  assert.equal(whereToWatch([{ name: 'DAZN', market: 'national' }], MY_SERVICES, 'mls').label, 'Not on your services');
+});
+
+test('Apple TV is one of your services: every MLS match and F1', () => {
+  for (const league of ['mls', 'f1']) {
+    const w = whereToWatch([{ name: 'Apple TV', market: 'national' }], MY_SERVICES, league);
+    assert.equal(w.status, 'ok', league);
+    assert.equal(w.label, 'Apple TV', league);
+  }
+  for (const name of ['Apple TV+', 'AppleTV', 'Apple TV Plus', 'MLS Season Pass', 'MLS Season Pass on Apple TV']) {
+    assert.deepEqual(whereToWatch([{ name }], MY_SERVICES, 'mls').options[0]?.services, ['Apple TV'], name);
+  }
+  // Switched off in Settings: not offered.
+  assert.equal(whereToWatch([{ name: 'Apple TV' }], MY_SERVICES.filter((s) => s !== 'Apple TV'), 'mls').status, 'none');
 });
 
 test('free YouTube: mapped, ahead of YouTube TV, labeled as available (WSL: Paramount+ first)', () => {
@@ -182,9 +195,17 @@ test('a service added to the config starts on for a phone that saved its toggles
   try {
     const { getSettings, saveSettings } = await import('../site/js/core/settings.js');
     saveSettings({}); // drop any cached copy
-    assert.deepEqual(getSettings().services, ['YouTube (free)', 'YouTube TV', 'Peacock']);
-    saveSettings({ services: ['YouTube TV'] }); // switched YouTube (free) off on purpose
+    // Saved before YouTube (free) and Apple TV were added: both come on, the rest stays as saved.
+    assert.deepEqual(getSettings().services, ['YouTube (free)', 'YouTube TV', 'Peacock', 'Apple TV']);
+    saveSettings({ services: ['YouTube TV'] }); // switched the new ones off on purpose
     assert.deepEqual(getSettings().services, ['YouTube TV']);
+    // A phone that saved its toggles after YouTube (free) existed, but before Apple TV: only Apple TV is new.
+    store['sideline.settings.v1'] = JSON.stringify({
+      services: ['YouTube TV', 'Prime Video'],
+      servicesKnown: ['YouTube (free)', 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix'],
+    });
+    saveSettings({});
+    assert.deepEqual(getSettings().services, ['YouTube TV', 'Prime Video', 'Apple TV']);
   } finally {
     delete globalThis.localStorage;
   }
@@ -220,7 +241,9 @@ test('What my services cover: services per league from the config, with the know
   assert.ok(coverage('nhl', MY_SERVICES).missing.includes('Kings local games on ABTV / DAZN'));
   assert.ok(coverage('nfl', MY_SERVICES).missing.includes('NFL RedZone'));
   assert.ok(coverage('nfl', MY_SERVICES).missing.some((m) => /Sunday Ticket/.test(m)));
-  assert.deepEqual(coverage('f1', MY_SERVICES), { on: [], missing: ['Apple TV'] });
+  assert.deepEqual(coverage('f1', MY_SERVICES), { on: ['Apple TV'], missing: [] });
+  assert.ok(coverage('mls', MY_SERVICES).on.includes('Apple TV'));
+  assert.deepEqual(coverage('f1', MY_SERVICES.filter((s) => s !== 'Apple TV')), { on: [], missing: ['Apple TV'] }, 'switched off');
   // A service switched off on the phone moves its networks to "missing".
   assert.ok(coverage('epl', MY_SERVICES.filter((s) => s !== 'Peacock')).missing.includes('Peacock'));
   // Every league has an entry.
@@ -233,7 +256,8 @@ test('"Only games I can watch" screens out games on none of your services, and n
   const { cantWatch } = await import('../site/js/core/watch.js');
   const g = (league, ...broadcasts) => ({ league, broadcasts });
   assert.equal(cantWatch(g('nba', { name: 'Spectrum Sports Net', market: 'home' }), MY_SERVICES), true, 'local TV only');
-  assert.equal(cantWatch(g('f1', { name: 'Apple TV', market: 'national' }), MY_SERVICES), true, 'not on your services');
+  assert.equal(cantWatch(g('mls', { name: 'DAZN', market: 'national' }), MY_SERVICES), true, 'not on your services');
+  assert.equal(cantWatch(g('f1', { name: 'Apple TV', market: 'national' }), MY_SERVICES), false, 'Apple TV is yours');
   assert.equal(cantWatch(g('nba', { name: 'ESPN', market: 'national' }, { name: 'Spectrum Sports Net', market: 'home' }), MY_SERVICES), false);
   assert.equal(cantWatch(g('mcbb'), MY_SERVICES), false, 'no TV listing stays visible');
   assert.equal(cantWatch(g('epl', { name: 'Peacock' }), MY_SERVICES.filter((s) => s !== 'Peacock')), true, 'a service switched off in Settings');

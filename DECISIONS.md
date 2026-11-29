@@ -245,8 +245,11 @@ Newest at the bottom of each section.
   wrongly claiming it isn't on.
 - NFL Sunday games on CBS/FOX are regional: ESPN doesn't say which region gets which game, so a
   CBS game shows "CBS · YouTube TV" even if your local CBS is showing a different one.
-- LA regional networks (Spectrum SportsNet, SportsNet LA, FanDuel Sports Network), league passes and
-  Apple TV (MLS, and F1 from 2026) aren't in the map because your services don't carry them.
+- LA regional networks (Spectrum SportsNet, SportsNet LA, FanDuel Sports Network) and league passes
+  aren't in the map because your services don't carry them.
+- **Apple TV** is one of your services. ESPN lists every MLS match (MLS Season Pass is part of Apple
+  TV since 2026) and every F1 session as "Apple TV". "Apple TV+", "Apple TV Plus" and "MLS Season
+  Pass" map to it too. A phone that saved its service toggles earlier gets it switched on.
 - **Local TV:** when every broadcaster ESPN lists is a home- or away-market channel and none is on
   your services (most Sparks, Lakers and Kings local games), the label is "Not on your services
   (local TV)".
@@ -278,8 +281,8 @@ Newest at the bottom of each section.
   - The choice is remembered on the phone (`sideline.sort`).
 - **What my services cover** (Settings, read-only) is generated from `config/services.js`:
   - `LEAGUE_CARRIERS` lists the networks each league's games usually air on (2026 rights).
-  - The panel maps them to your services. Networks none of your services carry are listed as missing
-    (Apple TV for MLS and F1), together with `KNOWN_GAPS`.
+  - The panel maps them to your services. Networks none of your services carry are listed as missing,
+    together with `KNOWN_GAPS`.
   - `KNOWN_GAPS` holds your seven gaps: Lakers, Dodgers and Kings local games, MLB Network, NHL
     Network, NFL RedZone, and NFL Sunday Ticket for Raiders games that don't air in LA. It also notes
     Sparks local games.

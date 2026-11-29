@@ -5,12 +5,12 @@
 // broadcasters, or "Not on your services" when none do.
 //
 // Edit freely. Regional sports networks (Spectrum SportsNet, SportsNet LA, FanDuel Sports
-// Network), league passes, Apple TV and MLS Season Pass are intentionally absent because none of
-// your services carry them. A broadcaster that isn't listed here shows as "Not on your services"
-// and is logged by the morning brief to site/data/unmapped-networks.json, so new names get noticed.
+// Network) and league passes are intentionally absent because none of your services carry them.
+// A broadcaster that isn't listed here shows as "Not on your services" and is logged by the
+// morning brief to site/data/unmapped-networks.json, so new names get noticed.
 
 /** The services you have (display names). Settings can switch these off on your phone. */
-export const MY_SERVICES = ['YouTube (free)', 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix'];
+export const MY_SERVICES = ['YouTube (free)', 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix', 'Apple TV'];
 
 /** The free YouTube service: free streams ESPN lists as "YouTube", "NFL on YouTube", ... */
 export const FREE_YOUTUBE = 'YouTube (free)';
@@ -41,6 +41,7 @@ export const SERVICE_SHORT = {
   'Paramount+': 'P+',
   'HBO Max': 'HBO Max',
   Netflix: 'Netflix',
+  'Apple TV': 'Apple TV',
 };
 
 /** Network -> services that carry it. Keys are canonical network names. */
@@ -96,6 +97,7 @@ export const NETWORKS = {
   // Streamers
   'Prime Video': ['Prime Video'],
   Netflix: ['Netflix'],
+  'Apple TV': ['Apple TV'], // every MLS match (Season Pass is part of Apple TV since 2026) and F1
 
   // Free
   YouTube: [FREE_YOUTUBE],
@@ -135,6 +137,10 @@ export const ALIASES = {
   ESPNews: 'ESPNEWS',
   'Peacock Premium': 'Peacock',
   'ESPN Plus': 'ESPN+',
+  'Apple TV+': 'Apple TV',
+  'Apple TV Plus': 'Apple TV',
+  'MLS Season Pass': 'Apple TV',
+  'MLS Season Pass on Apple TV': 'Apple TV',
   'NFL on YouTube': 'YouTube',
   'NBC Sports YouTube': 'YouTube',
   'NBC Sports on YouTube': 'YouTube',
