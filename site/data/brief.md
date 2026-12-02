@@ -1,52 +1,42 @@
-# Sideline brief — Thursday, November 26
+# Sideline brief — Wednesday, December 2
 
-_Generated 2026-11-26 6:20 PM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
+_Generated 2026-12-02 4:00 AM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
 
 ## Today's top games
 
-1. **82 Good** (live) · MCBB · LSU at SMU · 6:56 - 2nd · CBS Sports Network (YouTube TV)
-   Big momentum swings · Coming back from 14 points down · Within one possession right now
-2. **64 OK** (live) · CFB · TCU at Texas Tech · 4:43 - 2nd · ESPN (YouTube TV)
-   Within one score right now · Leading after falling to a 17% win chance
-3. **56 OK** (live) · MCBB · Louisville at St John's · 12:47 - 1st · ESPN2 (YouTube TV)
-   Within one possession right now · Ranked matchup (No. 13 vs No. 25) · Ranked matchup (No. 13 vs No. 25)
-4. **50 OK** (live) · NFL · Chiefs at Bills · 9:38 - 2nd · NBC (YouTube TV, Peacock)
-   Within one score right now
+1. **62 OK** (likely 37–87 · 53% chance of Great) · ★ MLS · St. Louis vs LAFC · 5:30 PM PT · Apple TV
+   Evenly matched (win chances within 15%) · Knockout · Two good teams by rating
+2. **65 Good** (likely 46–85 · 38% chance of Great) · WCBB · LSU at North Carolina · 4:15 PM PT · ESPN2 (YouTube TV)
+   Two top-5 teams by rating · Ranked matchup (No. 7 vs No. 24) · Even matchup by rating (~0.5 pts)
+3. **63 OK** (likely 38–88 · 55% chance of Great) · MLS · New England vs Philadelphia · 4:00 PM PT · Apple TV
+   Evenly matched (win chances within 15%) · Knockout · Two good teams by rating
+4. **61 OK** (likely 42–81 · 28% chance of Great) · WCBB · Baylor at North Texas · 4:30 PM PT · ESPN+ (YouTube TV)
+   Two good teams by rating · Even matchup by rating (~0.5 pts) · Two up-tempo teams
+5. **60 OK** (likely 40–80 · 24% chance of Great) · MCBB · Alabama at Miami · 6:15 PM PT · ESPN (YouTube TV)
+   Two top-5 teams by rating · Close line (MIA −6.5) · Ranked matchup (No. 20 vs No. 24)
 
 ## Favorites today
 
-- ★ USC Trojans (men) · MCBB · USC at Utah State · Final · CBS Sports Network (YouTube TV) · final 78 (Good) · USC 74, Utah State 78
+- ★ Liverpool · EPL · Liverpool vs Sunderland · 11:30 AM PT · Universo (YouTube TV, Peacock) · predicted 48 (likely 25–71)
+- ★ Los Angeles Lakers · NBA · Lakers at Pelicans · 5:00 PM PT · Not on your services (local TV) · predicted 48 (likely 24–72)
+- ★ LAFC · MLS · St. Louis vs LAFC · 5:30 PM PT · Apple TV · predicted 62 (likely 37–87)
+- ★ USC Trojans (men) · MCBB · Washington at USC · 7:30 PM PT · Big Ten Network (YouTube TV) · predicted 41 (likely 21–61)
 
 ## Sleeper
 
-MCBB · Baylor at Gonzaga · 8:30 PM PT · ESPN (YouTube TV): 15% chance of Great (predicted 54, likely 34–74). Two good teams by rating · Close line (GONZ −3.5) · Two up-tempo teams.
+MLS · San Jose vs Houston · 7:00 PM PT · Apple TV: 44% chance of Great (predicted 60, likely 35–85). Knockout · San Jose slight favorite (46%) · Two low-scoring sides.
 
 ## Skip
 
-MCBB · Texas Tech at Oregon · 8:30 PM PT: Texas Tech −10.5: blowout risk (predicted 45, 50% chance of Dull).
+EPL · Liverpool vs Sunderland · 11:30 AM PT: Liverpool heavily favored (74%) (predicted 48, 45% chance of Dull).
 
-## Worth a replay (Wednesday, November 25)
+## Worth a replay (Tuesday, December 1)
 
-1. **98 Great** (final) · NHL · Blues at Islanders · Blues 2, Islanders 3 (SO)
-   Overtime · Shootout · Wild momentum swings
-2. **95 Great** (final) · MCBB · LSU at Arizona St · LSU 94, Arizona St 92 (2OT)
-   2 overtimes · Wild momentum swings · 14 lead changes and 12 ties, 18 in the final 8 minutes
-3. **90 Great** (final) · NBA · Spurs at Trail Blazers · Spurs 111, Trail Blazers 116
-   Victor Wembanyama: 44 points · Wild momentum swings · 25 lead changes and 13 ties, 1 in the 4th quarter
-4. **87 Great** (final) · UCL · Sporting vs Man Utd · Sporting 2, Man Utd 2
-   Red card · Big momentum swings · Final 20 minutes within a goal
-5. **86 Great** (final) · MCBB · South Carolina at USC · South Carolina 69, USC 71
-   Wild momentum swings · Close for much of the final 8 minutes · 8 lead changes and 10 ties, 2 in the final 8 minutes
-6. **85 Great** (final) · UCL · PSG vs AS Roma · PSG 2, AS Roma 2
-   Big momentum swings · Final 20 minutes within a goal · Came back from 1 goal down
+1. **92 Great** (final) · NHL · Golden Knights at Kings · Golden Knights 3, Kings 4 (SO)
+   Overtime · Shootout · Big momentum swings
+2. **88 Great** (final) · NBA · Knicks at Bulls · Knicks 117, Bulls 123
+   Came back from 17 down · Wild momentum swings · Close for much of the 4th quarter
+3. **87 Great** (final) · NHL · Wild at Ducks · Wild 5, Ducks 4 (OT)
+   Overtime · Wild momentum swings · 3rd period within a goal
 
-## Coming up
-
-- ◎ CFB · Saturday, November 28 · Michigan at Ohio State: Rivalry · Rivalry week
-- ◎ CFB · Saturday, November 28 · USC at UCLA: Rivalry · Favorite vs a quality opponent · Rivalry week
-- ◎ CFB · Saturday, November 28 · Auburn at Alabama: Rivalry · Rivalry week
-- ◎ EPL · Sunday, November 29 · Arsenal vs Man City: Two top-20% teams · Big standings stakes
-- ◎ NBA · Monday, November 30 · Lakers at Rockets: Two top-20% teams · Favorite vs a quality opponent
-- ◎ NHL · Tuesday, December 1 · Golden Knights at Kings: Rivalry · Favorite vs a quality opponent
-
-Open the app: (set SITE_URL)
+Open the app: https://ncardet.github.io/ScoresApp/
