@@ -10,6 +10,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { ADAPTERS } from '../site/js/adapters/index.js';
+import { espnLeague } from '../site/js/adapters/espn/league.js';
 import { getJson } from '../site/js/adapters/espn/client.js';
 import { parseEvent } from '../site/js/adapters/espn/parse.js';
 import { parseStandings } from '../site/js/adapters/espn/standings.js';
@@ -35,6 +36,7 @@ export function parseCsv(text) {
   });
 }
 
+const adapterFor = (k) => ADAPTERS[k] || espnLeague(k); // test-only leagues use the generic ESPN adapter
 const SB_PARAMS = { cfb: '&groups=80&limit=300', mcbb: '&groups=50&limit=500', wcbb: '&groups=50&limit=500' };
 const has = (team, kw) => [team.name, team.short, team.location, team.abbr].filter(Boolean).some((n) => n.toLowerCase().includes(kw.toLowerCase()));
 
@@ -148,9 +150,9 @@ async function main() {
           console.log(`${row.slug}: DROPPED (score ${t1.score}-${t2.score})`);
           continue;
         }
-        const s = await getJson(ADAPTERS[row.league].urls.summary(ev.id));
+        const s = await getJson(adapterFor(row.league).urls.summary(ev.id));
         const summary = trimSummary(s.json);
-        payload = { ...row, espn_id: String(ev.id), event: ev, summary, pregame: await pregameInputs(row, g, s.json) };
+        payload = { ...row, espn_id: String(ev.id), event: ev, summary, pregame: await pregameInputs(row, g, s.json).catch(() => null) };
       }
       await writeFile(`${OUT}/${row.slug}.json.gz`, gzipSync(JSON.stringify(payload)));
       console.log(`${row.slug}: ok`);

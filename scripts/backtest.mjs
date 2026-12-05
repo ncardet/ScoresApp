@@ -22,7 +22,8 @@ import { simulateSeason, standingsFrom, countsInStandings, FORMATS, seededRng } 
 import { predictGame, FEATURES, isPlayoff } from '../site/js/predict/index.js';
 import { circuitAverage } from '../site/js/predict/terms.js';
 import { championshipStakes } from '../site/js/rating/f1.js';
-import { prepareCalibration, rawToRating, normalize, weighted, normalizeF1, COMPONENTS, F1_COMPONENTS } from '../site/js/rating/calibrate.js';
+import { prepareCalibration, COMPONENTS, F1_COMPONENTS } from '../site/js/rating/calibrate.js';
+import { ratingFromBase, f1RatingFromRaw } from '../site/js/rating/index.js';
 import { calibrationFile, targetRow } from './lib/calibration.mjs';
 import { measureF1 } from '../site/js/rating/f1.js';
 import { raceControlSummary } from '../site/js/adapters/f1.js';
@@ -82,7 +83,7 @@ async function teamLeagueRows(league) {
   const rawRows = entries;
   if (WRITE) await writeFile(`site/data/calibration/${league}.json`, JSON.stringify(calFile));
   const cal = prepareCalibration(calFile, league);
-  const actual = (raw) => rawToRating(weighted(normalize(Object.fromEntries(COMPONENTS.map((c, i) => [c, raw[i]])), cal.scales), RATING.weights, RATING.amplifiers), cal);
+  const actual = (raw) => ratingFromBase(Object.fromEntries(COMPONENTS.map((c, i) => [c, raw[i]])), cal, league).value;
 
   // Point-in-time helpers.
   const pctCache = new Map();
@@ -185,8 +186,8 @@ async function f1Rows() {
   }
   const rows = [];
   for (const r of races) {
-    const y = rawToRating(weighted(normalizeF1(Object.fromEntries(F1_COMPONENTS.map((c, i) => [c, r.raw[i]])), cal.scales), RATING.f1.weights), cal);
     const st = championshipStakes(standingsByYear[r.year], r.raceIndex);
+    const y = f1RatingFromRaw(Object.fromEntries(F1_COMPONENTS.map((c, i) => [c, r.raw[i]])), cal, st).value;
     const game = { league: 'f1', sport: 'racing', isRace: true, state: 'pre', start: r.start, circuit: `${r.circuit} ${r.location}`, gpName: r.location, notes: [], seasonType: 2 };
     for (const tier of TIERS) {
       // Qualifying is only known for the 0-2 day tier.

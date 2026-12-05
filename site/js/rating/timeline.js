@@ -7,7 +7,7 @@
 import RATING from '../../config/rating.js';
 import { LEAGUE_BY_KEY } from '../core/leagues.js';
 import { clockT, baseballT } from '../core/gametime.js';
-import { marginWp, driftFromProb, splitRates, soccerWp, hockeyWp, runsWp } from './wp.js';
+import { marginWp, driftFromProb, splitRates, soccerWp, hockeyWpLambda, runsWp } from './wp.js';
 
 /** Score changes, starting with 0-0 at t = 0. */
 export function scoreSeries(detail) {
@@ -132,20 +132,65 @@ function modelPoints(detail, scores, progress, final, game, preProb) {
   const sport = lg.sport;
   const odds = detail.odds || game.odds;
   let wpAt;
+  const extraTimes = [];
+  let penMisses = [];
   if (sport === 'soccer') {
-    const rates = splitRates(p.goalsPerGame || 2.8, odds?.home, odds?.away);
-    wpAt = (t, s) => soccerWp(s.hs - s.as, t < 1 ? 1 - t : remaining(t, lg, game), rates, 0.5);
+    const base = splitRates(p.goalsPerGame || 2.8, odds?.home, odds?.away);
+    const ke = detail.soccer?.keyEvents || [];
+    // A red card cuts the short-handed side's scoring rate (x0.7) for the rest of the game.
+    const reds = ke.filter((k) => /red/i.test(k.type) && !k.shootout && k.t != null && k.side);
+    const W = RATING.sports.soccer;
+    for (const r of reds) extraTimes.push(r.t);
+    const ratesAt = (t) => {
+      let h = 1;
+      let a = 1;
+      for (const r of reds) if (r.t <= t + 1e-9) { if (r.side === 'home') h *= W.redCardRate; else a *= W.redCardRate; }
+      return { home: base.home * h, away: base.away * a };
+    };
+    wpAt = (t, s) => soccerWp(s.hs - s.as, t < 1 ? 1 - t : remaining(t, lg, game), ratesAt(t), 0.5);
+    // Missed or saved penalties (not in a shootout) are win-probability swings of their own.
+    penMisses = ke.filter((k) => !k.shootout && k.t != null && k.side && (/penalty-*(saved|missed)/i.test(k.type) || /penalty (missed|saved)|missed (a )?penalty|penalty .*(saved|wide|over the bar|hits the (post|bar))/i.test(k.text)));
   } else if (sport === 'hockey') {
     const pr = preProb ?? 0.53;
     const rates = splitRates((p.goalsPerTeam || 3.1) * 2, pr, 1 - pr);
     const otHome = RATING.sports.hockey.otHomeEdge;
+    const H = RATING.sports.hockey;
+    // Power plays: the side with the extra skater scores at ppRate x its rate while it lasts.
+    const windows = [];
+    for (const pl of detail.plays || []) {
+      if (!/penalty/i.test(pl.type || '') || !pl.side || /misconduct|shot/i.test(pl.text || '') || pl.t == null || pl.t >= 1) continue;
+      const mins = /major|5 minutes/i.test(pl.text || '') ? 5 : /4 minutes|double minor/i.test(pl.text || '') ? 4 : 2;
+      windows.push({ side: pl.side === 'home' ? 'away' : 'home', t0: pl.t, t1: pl.t + mins / 60 });
+      extraTimes.push(pl.t);
+    }
+    const goals = scores.slice(1);
+    for (const w of windows) {
+      // A minor ends when the power-play side scores.
+      const g = goals.find((x) => x.side === w.side && x.t > w.t0 && x.t < w.t1);
+      if (g && w.t1 - w.t0 <= 4 / 60 + 1e-9) w.t1 = g.t;
+    }
     wpAt = (t, s) => {
+      const d = s.hs - s.as;
       if (t >= 1) {
         // Overtime is sudden death; tied => roughly a coin flip with a small home edge.
-        const d = s.hs - s.as;
         return d > 0 ? 1 : d < 0 ? 0 : otHome;
       }
-      return hockeyWp(s.hs - s.as, 1 - t, rates, otHome);
+      const f = 1 - t;
+      let lh = rates.home * f;
+      let la = rates.away * f;
+      for (const w of windows) {
+        if (t < w.t0 - 1e-9 || t >= w.t1) continue;
+        const left = Math.min(w.t1, 1) - t;
+        if (w.side === 'home') lh += rates.home * (H.ppRate - 1) * left; else la += rates.away * (H.ppRate - 1) * left;
+      }
+      // Pulled goalie: in the final minutes a side down by one or two scores (and concedes) more.
+      const en = H.emptyNetMinutes / 60;
+      if (f < en && d !== 0 && Math.abs(d) <= 2) {
+        const trailHome = d < 0;
+        if (trailHome) { lh += rates.home * H.emptyNetTrail * f; la += rates.away * H.emptyNetLead * f; }
+        else { la += rates.away * H.emptyNetTrail * f; lh += rates.home * H.emptyNetLead * f; }
+      }
+      return hockeyWpLambda(d, lh, la, otHome);
     };
   } else if (sport === 'baseball') {
     const drift = driftFromProb(preProb ?? 0.54, 4.4);
@@ -164,12 +209,26 @@ function modelPoints(detail, scores, progress, final, game, preProb) {
   const times = new Set();
   for (let t = 0; t <= end + 1e-9; t += step) times.add(+t.toFixed(5));
   for (const s of scores) if (s.t <= end + 1e-9) times.add(+s.t.toFixed(5));
+  for (const x of extraTimes) if (x <= end + 1e-9) times.add(+x.toFixed(5));
   times.add(+end.toFixed(5));
   const sorted = [...times].sort((a, b) => a - b);
   const pts = sorted.map((t) => {
     const s = scoreAt(scores, t);
     return { t, wp: wpAt(t, s) };
   });
+  // A missed penalty: just before the kick the win probability already counted on a likely goal.
+  if (penMisses.length) {
+    const conv = RATING.sports.soccer.penaltyConversion;
+    for (const k of penMisses) {
+      if (k.t > end + 1e-9) continue;
+      const s = scoreAt(scores, k.t);
+      const scored = { ...s, hs: s.hs + (k.side === 'home' ? 1 : 0), as: s.as + (k.side === 'away' ? 1 : 0) };
+      const missed = wpAt(k.t, s);
+      const tb = Math.max(0, k.t - 1e-4);
+      pts.push({ t: tb, wp: conv * wpAt(k.t, scored) + (1 - conv) * missed }, { t: k.t + 1e-5, wp: missed });
+    }
+    pts.sort((a, b) => a.t - b.t);
+  }
   if (final) {
     const r = homeResult(game, scores);
     pts.push({ t: end, wp: r });

@@ -85,11 +85,21 @@ export function measureF1(detail) {
     const s0 = opening.indexOf(d);
     if (s0 >= 0 && s0 - p > gained) { gained = s0 - p; charger = { driver: d, from: s0 + 1, to: p + 1 }; }
   });
-  const charge = clamp01(gained / (cfg.chargeNorm || 10));
+  // Recovery depth (engine v5): the winner's worst running position after lap 1, log2(pos) x 6
+  // points, capped at 30 (21st -> 26). Stored 0..1.
+  const winner = finishOrder[0] ?? laps.at(-1)?.order?.[0];
+  let worst = 1;
+  for (let i = 1; i < n; i++) {
+    const pos = laps[i].order.indexOf(winner);
+    if (pos >= 0 && !(laps[i].pits || []).includes(winner) && !(laps[i - 1]?.pits || []).includes(winner)) worst = Math.max(worst, pos + 1);
+  }
+  const recovery = clamp01(Math.min(cfg.recoveryCap, Math.log2(worst) * cfg.recoveryPerDoubling) / cfg.recoveryCap);
+  // Neutralisations in the final third shape the finish.
+  const lateSc = (c.events || []).filter((e) => e.lap != null && e.lap >= (2 * n) / 3).length;
   const st = championshipStakes(f1.standings, f1.raceIndex);
   return {
-    raw: { leadChanges, overtakes, finalGap, incidents, stakes: st.value, charge },
-    facts: { leadChanges, overtakes, closeShare, finishGap, control: c, stakes: st, laps: n, charge: charger },
+    raw: { leadChanges, overtakes, finalGap, incidents, stakes: st.value, recovery, margin: finishGap ?? 99, lateSc },
+    facts: { leadChanges, overtakes, closeShare, finishGap, control: c, stakes: st, laps: n, charge: charger, worst, lateSc },
   };
 }
 
@@ -103,7 +113,9 @@ export function f1Reasons(m, norm) {
   else if (norm.finalGap <= 0.1 && f.finishGap != null) add(`Winner clear by ${f.finishGap.toFixed(1)}s`, '-', 0.3);
   if (f.leadChanges >= 2) add(`${f.leadChanges} lead changes`, '+', 0.3 + norm.leadChanges * 0.2);
   else if (f.leadChanges === 0 && f.laps) add('Same leader every lap', '-', 0.25);
-  if (f.charge && f.charge.from - f.charge.to >= 5) add(`P${f.charge.to} from P${f.charge.from} after lap 1`, '+', 0.3 + norm.charge * 0.3);
+  if (f.worst >= 6) add(`Winner recovered from P${f.worst}`, '+', 0.3 + norm.recovery * 0.3);
+  else if (f.charge && f.charge.from - f.charge.to >= 5) add(`P${f.charge.to} from P${f.charge.from} after lap 1`, '+', 0.3);
+  if (f.lateSc) add(`${f.lateSc} neutralisation${f.lateSc > 1 ? 's' : ''} in the final third`, '+', 0.25);
   if (f.overtakes != null) add(`${f.overtakes} on-track passes`, norm.overtakes >= 0.4 ? '+' : '-', 0.2 + Math.abs(norm.overtakes - 0.4) * 0.3);
   const c = f.control || {};
   const bits = [];
@@ -136,4 +148,20 @@ export function f1PriorRaw(game, standings, raceIndex) {
   if (track >= 0.75) reasons.push({ text: 'Overtaking-friendly circuit', tone: '+', score: 0.3 });
   if (track <= 0.2) reasons.push({ text: 'Hard circuit to pass on', tone: '-', score: 0.3 });
   return { raw, reasons, stakes: st };
+}
+
+/** F1 bonuses in rating points (engine v5): a close finish and late neutralisations. */
+export function f1Bonus(raw) {
+  const B = RATING.f1.bonus;
+  const margin = raw.margin < 0.25 ? B.marginQuarter : raw.margin < 1 ? B.marginSecond : 0;
+  const lateSc = Math.min(B.lateScCap, B.lateSc * (raw.lateSc || 0));
+  return { margin, lateSc, total: margin + lateSc };
+}
+
+/** F1 stakes multiplier: a title decider is winner-take-all. */
+export function f1StakesTier(stakes) {
+  const T = RATING.stakesTiers;
+  if (stakes?.remaining === 1 && stakes.gap <= 26) return T.winnerTakeAll;
+  if ((stakes?.value ?? 0) >= 0.5) return T.playoff;
+  return 1;
 }

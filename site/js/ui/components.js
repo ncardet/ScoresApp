@@ -76,9 +76,10 @@ export function badgeWithRange(rating, opts = {}) {
 }
 
 const COMP_LABEL = {
-  swing: 'Momentum swings', closeness: 'Late closeness', leadChanges: 'Lead changes', comeback: 'Comeback',
+  finish: 'Decided late', maxSwing: 'Biggest single swing',
+  swing: 'Momentum swings', closeness: 'Late closeness', leadChanges: 'Late lead changes', comeback: 'Comeback',
   novelty: 'Rare moments', pace: 'Scoring pace', stakes: 'Stakes', quality: 'Team quality',
-  overtakes: 'On-track passes', finalGap: 'Fight for the win', incidents: 'Safety cars / flags', charge: 'Charge through the field',
+  overtakes: 'On-track passes', finalGap: 'Fight for the win', incidents: 'Safety cars / flags', charge: 'Charge through the field', recovery: 'Winner\'s recovery',
 };
 
 let openSheet = null;
@@ -130,7 +131,7 @@ export function openRatingSheet(rating, { title = '', predicted = null } = {}) {
       h('span', { class: 'bar' }, h('i', { style: { width: `${Math.round(v * 100)}%` } })),
       h('span', { class: 'tiny' }, Math.round(v * 100))))) : null,
     h('p', { class: 'tiny', style: { marginTop: '14px' } },
-      '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. 50 is a median game for its league.'),
+      '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. A median game for its league is 52; about 3% are Great.'),
   );
   document.body.append(backdrop, sheet);
   requestAnimationFrame(() => { backdrop.classList.add('open'); sheet.classList.add('open'); });

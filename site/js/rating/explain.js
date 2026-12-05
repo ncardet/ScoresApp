@@ -44,6 +44,23 @@ export function inGameReasons(m, norm, weights, ctx) {
   // Novelty first: these are the most concrete facts.
   for (const f of m.novelty.flags) push('novelty', f.label, '+', 0.3 + f.weight * 0.2);
 
+  // Finish: when the outcome was settled (engine v5's strongest signal).
+  const tau = m.finish?.tau ?? 0;
+  if (final && m.scores > 1) {
+    const ot = m.novelty.flags.some((f) => ['overtime', 'extraInnings', 'penalties', 'shootout'].includes(f.key));
+    if (tau > 1 && !ot) push('finish', 'Decided in extra time', '+', 0.2);
+    else if (tau <= 1 && norm.finish >= 0.9) push('finish', 'Decided in the final moments', '+', 0.25);
+    else if (tau <= 1 && norm.finish >= 0.6) push('finish', `Decided in the ${latePhrase(league)}`, '+', 0.1);
+    else if (norm.finish <= 0.03) push('finish', 'Decided early', '-', 0.05);
+  }
+
+  // Biggest single swing.
+  const best = m.swing?.best;
+  if (best && best.d >= 0.3 && (final || ctx.live)) push('maxSwing', `One play swung it ${Math.round(best.d * 100)}%`, '+', 0.08);
+
+  // Upset.
+  if (final && ctx.bonus?.upset >= 3) push('finish', 'Upset: the underdog won', '+', 0.12);
+
   // Lead changes.
   const lc = m.leadChanges;
   if (lc.changes + lc.ties > 0) {
@@ -78,7 +95,8 @@ export function inGameReasons(m, norm, weights, ctx) {
     if (cb.deficit >= 2 || (cb.deficit >= 1 && ['soccer', 'hockey', 'baseball'].includes(sport))) {
       push('comeback', `${final ? 'Came back' : 'Coming back'} from ${cb.deficit} ${cb.deficit === 1 ? UNIT[sport].replace(/s$/, '') : UNIT[sport]} down`);
     } else {
-      push('comeback', `${final ? 'Won' : 'Leading'} after falling to a ${Math.round(cb.minWp * 100)}% win chance`);
+      const pct = cb.minWp < 0.01 ? '<1' : Math.round(cb.minWp * 100);
+      push('comeback', `${final ? 'Won' : 'Leading'} after falling to a ${pct}% win chance`, '+', cb.minWp < 0.1 ? 0.1 : 0);
     }
   }
 

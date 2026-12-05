@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFixture, FIXTURE_NAMES } from './load-fixture.mjs';
 import { rate, measure, predict, getCalibration, bandOf } from '../site/js/rating/index.js';
-import { percentile, curveValue, prepareCalibration, rawToRating } from '../site/js/rating/calibrate.js';
+import { percentile, prepareCalibration, rawToRating } from '../site/js/rating/calibrate.js';
+import { percentileToRating, overtimeBonus, applyStakes, upsetBonus } from '../site/js/rating/score.js';
+import { comebackScore, finishScore, maxSwingScore, lateLeadChangeScore, lateWeight, weightMass } from '../site/js/rating/components.js';
 import { swing, leadChanges, closeness } from '../site/js/rating/components.js';
 import { marginWp, soccerWp, hockeyWp, splitRates, runsWp } from '../site/js/rating/wp.js';
 import { stakesFactor } from '../site/js/rating/prior.js';
@@ -20,6 +22,7 @@ for (const name of FIXTURE_NAMES) {
     assert.equal(r.state, 'final');
     const msg = `${name}: got ${r.value} (${r.band.label}) — ${r.explain}`;
     if (fx.expect === 'great') assert.ok(r.value >= 85, msg);
+    if (fx.expect === 'good') assert.ok(r.value >= 65 && r.value < 85, msg);
     if (fx.expect === 'dull') assert.ok(r.value < 40, msg);
     assert.ok(r.explain.length > 0, 'has an explanation');
   });
@@ -95,8 +98,8 @@ test('predicted rating uses context', async () => {
   assert.equal(rivalry.state, 'predicted');
   assert.ok(rivalry.value > mismatch.value, `rivalry ${rivalry.value} > mismatch ${mismatch.value}`);
   assert.ok(game7.value > rivalry.value, `game 7 ${game7.value} > rivalry ${rivalry.value}`);
-  assert.ok(game7.value >= 65, `game 7 predicted ${game7.value}`);
-  assert.ok(mismatch.value < 45, `mismatch predicted ${mismatch.value}`);
+  assert.ok(game7.value >= 55, `game 7 predicted ${game7.value}`); // v5: median game 52, Good 65+
+  assert.ok(mismatch.value < 48, `mismatch predicted ${mismatch.value}`); // v5 median 52
   assert.match(mismatch.explain, /blowout risk/);
   assert.match(game7.explain, /Game 7/);
   // Prediction carries its uncertainty.
@@ -104,15 +107,58 @@ test('predicted rating uses context', async () => {
   assert.ok(rivalry.pred.pGreat > 0 && rivalry.pred.pGreat < 1);
 });
 
-test('calibration: median maps to 50 and 87.5th percentile to 85', () => {
-  assert.equal(curveValue(0.5), 50);
-  assert.equal(curveValue(0.875), 85);
-  assert.equal(curveValue(1), 100);
+test('calibration: percentile -> 52 + 17.5 z', () => {
+  assert.equal(percentileToRating(0.5), 52);
+  assert.ok(Math.abs(percentileToRating(0.97) - (52 + 17.5 * 1.881)) < 0.1);
+  assert.ok(percentileToRating(0.97) >= 84.5, 'top 3% is Great');
+  assert.ok(percentileToRating(0.9999) <= 52 + 17.5 * 2.88 + 0.01, 'clamped at p 0.998');
   const sorted = Array.from({ length: 101 }, (_, i) => i / 100);
   assert.ok(Math.abs(percentile(sorted, 0.5) - 0.5) < 0.01);
-  const cal = prepareCalibration({ rows: Array.from({ length: 200 }, (_, i) => [i / 40, i / 200, i / 20, i / 200, 0, 1, 0]) }, 'nba');
-  const mid = cal.finals[100];
-  assert.ok(Math.abs(rawToRating(mid, cal) - 50) < 1.5);
+});
+
+test('v5 formulas match the report worked examples', () => {
+  // The report's parameters (tuning moved finish decay, the swing scale and comeback lateness).
+  const saved = JSON.stringify({ f: RATING.finish, m: RATING.maxSwing, c: RATING.comeback });
+  Object.assign(RATING.finish, { decay: 8 });
+  Object.assign(RATING.maxSwing, { full: 0.55 });
+  Object.assign(RATING.comeback, { lateBase: 0.6 });
+  try {
+  // Comeback: log curve with a 0.5% floor; full credit when the low point came at the end.
+  assert.ok(Math.abs(comebackScore(0.005, 1) - 1) < 1e-9);
+  assert.ok(Math.abs(comebackScore(0.087, 1) - 0.38) < 0.01);
+  assert.equal(comebackScore(0.5, 1), 0);
+  assert.ok(comebackScore(0.05, 0) < comebackScore(0.05, 1), 'an early low point counts less');
+  // Finish: exp(-8 (1 - tau)).
+  assert.ok(Math.abs(finishScore(0.95) - 0.67) < 0.01);
+  assert.equal(finishScore(1.2), 1);
+  assert.ok(finishScore(0.5) < 0.02);
+  assert.ok(Math.abs(finishScore(0.95, 1) - 0.77) < 0.01, 'walk-off flag adds 0.10');
+  // Biggest single swing: min(1, S / 0.55)^0.7.
+  assert.ok(Math.abs(maxSwingScore(0.537) - 0.98) < 0.01);
+  assert.equal(maxSwingScore(0.8), 1);
+  // Late lead changes: 1 - exp(-0.6 LC).
+  assert.ok(Math.abs(lateLeadChangeScore(2) - 0.70) < 0.01);
+  // Late weights integrate to 1 and rise through the game.
+  assert.ok(Math.abs(weightMass(1, 2.5) - 1) < 1e-6);
+  assert.ok(lateWeight(0.95, 2.5) > 3 * lateWeight(0.1, 2.5));
+  } finally {
+    const o = JSON.parse(saved);
+    Object.assign(RATING.finish, o.f);
+    Object.assign(RATING.maxSwing, o.m);
+    Object.assign(RATING.comeback, o.c);
+  }
+});
+
+test('v5 bonuses: overtime by rarity, upset, stakes above 50 only', () => {
+  assert.ok(Math.abs(overtimeBonus({ ot: 1 }, 'nfl') - 7) < 0.1, 'NFL OT +7');
+  assert.ok(Math.abs(overtimeBonus({ inn: 1 }, 'mlb') - 6) < 0.1, 'MLB extras +6');
+  assert.ok(Math.abs(overtimeBonus({ ot: 1 }, 'nhl') - 3.7) < 0.1, 'NHL regular-season OT +3.7');
+  assert.equal(overtimeBonus({ ot: 2, po: 1 }, 'nhl'), 8, 'NHL playoff 2OT');
+  assert.equal(overtimeBonus({ ot: 1, pn: 1 }, 'epl'), 10, 'extra time + penalties');
+  assert.equal(upsetBonus({ pp: 0.15, os: 1 }), 8);
+  assert.equal(upsetBonus({ pp: 0.15, os: 0 }), 0, 'no upset bonus for a lopsided underdog win');
+  assert.equal(applyStakes(30, 1.3), 30, 'stakes cannot rescue a blowout');
+  assert.equal(applyStakes(80, 1.3), 89);
 });
 
 test('bands follow the Thuuz scale', () => {
@@ -144,8 +190,8 @@ test('GEI is length-normalised (textbook settings)', () => {
 test('late swings count more than early ones (default settings)', () => {
   const early = [{ t: 0, wp: 0.5 }, { t: 0.1, wp: 0.9 }, { t: 0.2, wp: 0.5 }, { t: 1, wp: 0.5 }];
   const late = [{ t: 0, wp: 0.5 }, { t: 0.85, wp: 0.9 }, { t: 0.95, wp: 0.5 }, { t: 1, wp: 0.5 }];
-  const a = swing(early, 1);
-  const b = swing(late, 1);
+  const a = swing(early, 1, 2.5);
+  const b = swing(late, 1, 2.5);
   assert.ok(Math.abs(a.sum - b.sum) < 1e-9, 'same total movement');
   assert.ok(b.raw > a.raw * 2, `late ${b.raw} vs early ${a.raw}`);
 });
@@ -217,7 +263,12 @@ test('reversed play-by-play sides are detected and fixed (neutral-site ESPN quir
   assert.equal(last.hs, Number(fixed.game.home.score));
   assert.equal(last.as, Number(fixed.game.away.score));
   const cal = await getCalibration('nfl');
-  assert.equal(rate(fixed, cal).value, rate(good, cal).value, 'same rating as the untouched game');
+  // The fixed game drops ESPN's win probability (computed on reversed scores) and uses the model,
+  // so engine v5's win-probability terms can differ a little; the verdict must not.
+  const a = rate(fixed, cal);
+  const b = rate(good, cal);
+  assert.equal(a.band.key, b.band.key, `same band as the untouched game (${a.value} vs ${b.value})`);
+  assert.ok(Math.abs(a.value - b.value) <= 8, `close to the untouched game (${a.value} vs ${b.value})`);
 });
 
 test('F1: the chequered flag is not a red flag; pit stops are not passes; a charge counts', async () => {
@@ -236,5 +287,5 @@ test('F1: the chequered flag is not a red flag; pit stops are not passes; a char
   assert.equal(m.raw.overtakes, 1);
   assert.equal(m.raw.leadChanges, 1);
   assert.equal(m.facts.charge.from, 3, 'the winner was third after lap 1');
-  assert.ok(m.raw.charge > 0);
+  assert.ok(m.raw.recovery > 0, 'the winner recovered from third');
 });

@@ -108,7 +108,23 @@ export const CORE_LEAGUES = LEAGUES.filter((l) => !l.optional);
 /** Leagues the user switches on in Settings → Optional leagues (all off by default). */
 export const OPTIONAL_LEAGUES = LEAGUES.filter((l) => l.optional);
 
-export const LEAGUE_BY_KEY = Object.fromEntries(LEAGUES.map((l) => [l.key, l]));
+/**
+ * Test-only leagues: never shown in the app. The rating fixtures include World Cup, Women's World
+ * Cup and Olympic games from "what makes a game Great"; they are rated with the standard soccer /
+ * hockey settings and borrow a core league's calibration (`calibrateAs`).
+ */
+const soccerTest = { sport: 'soccer', periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1, knockouts: true, testOnly: true };
+const hockeyTest = { sport: 'hockey', periods: 3, periodMinutes: 20, otMinutes: 20, periodLabel: 'P', oneScore: 1, testOnly: true, calibrateAs: 'nhl' };
+export const TEST_LEAGUES = [
+  { key: 'wc', name: 'FIFA World Cup', short: 'WC', espn: 'soccer/fifa.world', calibrateAs: 'ucl', ...soccerTest },
+  { key: 'wwc', name: "FIFA Women's World Cup", short: 'WWC', espn: 'soccer/fifa.wwc', calibrateAs: 'nwsl', ...soccerTest },
+  { key: 'olysoc', name: 'Olympic men\'s soccer', short: 'OLY', espn: 'soccer/fifa.olympics', calibrateAs: 'ucl', ...soccerTest },
+  { key: 'olywsoc', name: 'Olympic women\'s soccer', short: 'OLYW', espn: 'soccer/fifa.w.olympics', calibrateAs: 'nwsl', ...soccerTest },
+  { key: 'olyhockey', name: 'Olympic men\'s hockey', short: 'OLYH', espn: 'hockey/olympics-mens-ice-hockey', ...hockeyTest },
+  { key: 'olywhockey', name: 'Olympic women\'s hockey', short: 'OLYWH', espn: 'hockey/olympics-womens-ice-hockey', ...hockeyTest },
+];
+
+export const LEAGUE_BY_KEY = Object.fromEntries([...LEAGUES, ...TEST_LEAGUES].map((l) => [l.key, l]));
 
 export function league(key) {
   const l = LEAGUE_BY_KEY[key];

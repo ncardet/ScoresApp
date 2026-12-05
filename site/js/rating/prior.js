@@ -41,9 +41,9 @@ function log5(a, b) {
   return den ? (a - a * b) / den : 0.5;
 }
 
-const KO = /\bfinals?\b|semifinal|quarterfinal|round of|knockout|play-?offs?|wild ?card|divisional|championship|super bowl|world series|stanley cup|\bbowl\b|\bleg\b|elimination/i;
-const KO_SLUG = /final|semifinal|quarterfinal|round-of|knockout|playoff/i;
-const FINAL = /\b(finals?|championship|super bowl|world series|stanley cup final|national championship|mls cup|title)\b/i;
+const KO = /gold medal|bronze medal|\bfinals?\b|semifinal|quarterfinal|round of|knockout|play-?offs?|wild ?card|divisional|championship|super bowl|world series|stanley cup|\bbowl\b|\bleg\b|elimination/i;
+const KO_SLUG = /medal|final|semifinal|quarterfinal|round-of|knockout|playoff|mls-cup|championship/i;
+const FINAL = /\b(gold medal|finals?|championship|super bowl|world series|stanley cup final|national championship|mls cup|title)\b/i;
 
 /** Series wins before this game (ESPN's series record already includes a finished game). */
 function seriesBefore(game) {
@@ -60,12 +60,14 @@ function seriesBefore(game) {
 
 /** Stakes 0..1 with a label. */
 export function stakesFactor(game) {
-  const notes = (game.notes || []).join(' · ');
+  // Soccer season slugs name the round ("playoffs---semifinals", "mls-cup"): read them as notes.
+  const slugNote = game.sport === 'soccer' && KO_SLUG.test(game.seasonSlug || '') ? String(game.seasonSlug).replace(/-+/g, ' ') : '';
+  const notes = [...(game.notes || []), slugNote].filter(Boolean).join(' · ');
   // An in-season cup final: real stakes, but not a playoff game.
-  if (/commissioner'?s cup/i.test(notes)) return { value: 0.5, label: "Commissioner's Cup Championship" };
+  if (/commissioner'?s cup/i.test(notes)) return { value: 0.5, label: "Commissioner's Cup Championship", tier: RATING.stakesTiers.playoff };
   const knockoutSoccer = game.sport === 'soccer' && KO_SLUG.test(game.seasonSlug || '');
   const post = game.seasonType === 3 || game.tournament || knockoutSoccer || (KO.test(notes) && !/regular season|group|league phase/i.test(notes));
-  if (!post) return { value: 0, label: '' };
+  if (!post) return { value: 0, label: '', tier: 1 };
   let value = 0.5;
   let label = notes.split(' · ')[0] || 'Playoffs';
   const sb = seriesBefore(game);
@@ -85,8 +87,30 @@ export function stakesFactor(game) {
   } else if (game.sport === 'football' || game.tournament || /single|bowl|final|semifinal|quarterfinal|round of/i.test(notes)) {
     value = 0.8; // single elimination
   }
-  if (FINAL.test(notes) && !/semi|quarter|conference final(?!s)/i.test(notes)) value = Math.min(1, value + 0.2);
-  return { value, label };
+  const final = FINAL.test(notes) && !/semi|quarter|conference final(?!s)/i.test(notes);
+  if (final) value = Math.min(1, value + 0.2);
+  return { value, label, tier: stakesTier(game, notes, sb, value, final) };
+}
+
+/**
+ * Stakes multiplier (engine v5), applied to the part of a rating above 50 so it lifts a close
+ * game but never rescues a blowout:
+ *   playoff 1.08 · elimination or single-elimination 1.12 · semifinal / conference final 1.15 ·
+ *   title-series game 1.18 · elimination in the title series 1.22 · winner-take-all (Game 7,
+ *   Super Bowl, a final, a gold-medal game) 1.30.
+ */
+function stakesTier(game, notes, sb, value, final) {
+  const T = RATING.stakesTiers;
+  const decider = sb && sb.toWin && sb.h === sb.toWin - 1 && sb.a === sb.toWin - 1;
+  const elimination = sb && sb.toWin && (sb.h === sb.toWin - 1 || sb.a === sb.toWin - 1);
+  const seriesGame = !!(sb && sb.toWin);
+  const semi = /semifinal|semi-final|conference (final|championship)|league championship|\b(ALCS|NLCS)\b|final four|\b(afc|nfc) championship/i.test(notes);
+  if (decider || /Game 7/i.test(notes) || (final && !seriesGame && !/1st leg|first leg/i.test(notes))) return T.winnerTakeAll;
+  if (final && elimination) return T.titleElimination;
+  if (final) return T.titleSeries;
+  if (semi) return T.semifinal;
+  if (elimination || value >= 0.8) return T.elimination;
+  return T.playoff;
 }
 
 function rivalry(game) {
@@ -184,7 +208,9 @@ export function contextFactors(game, { pregameProb } = {}) {
   const rk = lg.college ? rankedFactor(game) : { value: 0, label: '' };
   if (rk.label) reasons.push({ key: 'ranked', text: rk.value >= 1 ? `Top-10 matchup (${rk.label})` : `Ranked matchup (${rk.label})`, value: rk.value });
 
-  return { closeness, quality, rivalry: riv.value, stakes: st.value, ranked: rk.value, probs, reasons };
+  // Regular-season rivalry or top-10 college matchup: a small lift.
+  const tier = st.tier > 1 ? st.tier : 1 + RATING.stakesTiers.rivalry * Math.max(riv.value >= 1 ? 1 : 0, rk.value >= 1 ? 1 : 0);
+  return { closeness, quality, rivalry: riv.value, stakes: st.value, stakesTier: tier, ranked: rk.value, probs, reasons };
 }
 
 function fmtNum(x) {

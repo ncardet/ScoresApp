@@ -135,3 +135,10 @@ export function runsWp(diff, fRemain, sigma = 4.4, drift = 0) {
   const pLose = normCdf((-diff - drift * fRemain - 0.5) / sd);
   return pWin + 0.52 * Math.max(0, 1 - pWin - pLose);
 }
+
+/** Hockey with explicit expected remaining goals per side (power plays, pulled goalie). */
+export function hockeyWpLambda(diff, lambdaHome, lambdaAway, otHome = 0.52) {
+  if (lambdaHome + lambdaAway <= 1e-9) return diff > 0 ? 1 : diff < 0 ? 0 : otHome;
+  const o = poissonOutcome(diff, lambdaHome, lambdaAway);
+  return o.win + otHome * o.draw;
+}

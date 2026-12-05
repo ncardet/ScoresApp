@@ -56,3 +56,42 @@ f1-2021-belgium,f1,2021-08-29,Spa,,,,,D,floor (no OpenF1 data before 2023)
 f1-2024-monaco,f1,2024-05-26,Monaco,,,,,D,
 f1-2025-monaco,f1,2025-05-25,Monaco,,,,,D,
 f1-2025-abu-dhabi,f1,2025-12-07,Yas,,,,,OK,edge: stakes no racing
+nfl-2017-super-bowl-li,nfl,2017-02-05,Patriots,Falcons,34,28,,G,Report: Super Bowl LI 28-3 comeback in OT (97-100)
+nfl-2008-super-bowl-xlii,nfl,2008-02-03,Giants,Patriots,17,14,,G,Report: Super Bowl XLII
+nfl-2015-super-bowl-xlix,nfl,2015-02-01,Patriots,Seahawks,28,24,,G,Report: Super Bowl XLIX goal-line INT
+nfl-2002-tuck-rule,nfl,2002-01-19,Patriots,Raiders,16,13,,G,Report: Tuck Rule game OT
+nfl-2014-super-bowl-xlviii,nfl,2014-02-02,Seahawks,Broncos,43,8,,MAX20,Report negative control: title-game blowout (<=20)
+mlb-2011-ws-g6,mlb,2011-10-27,Cardinals,Rangers,10,9,,G,Report: Freese 2011 WS Game 6 (97-100)
+mlb-2016-ws-g7,mlb,2016-11-02,Cubs,Cleveland,8,7,,G,Report: 2016 WS Game 7 in 10 (95-99)
+mlb-2005-nlds-g4,mlb,2005-10-09,Astros,Braves,7,6,,G,Report: 18-inning NLDS clincher
+mlb-2009-al-tiebreaker,mlb,2009-10-06,Twins,Tigers,6,5,,G,Report: 12-inning AL Central tiebreaker
+mlb-2003-alcs-g7,mlb,2003-10-16,Yankees,Red Sox,6,5,,G,Report: Boone walk-off ALCS Game 7
+nhl-2013-r1-g7-bos-tor,nhl,2013-05-13,Bruins,Maple Leafs,5,4,,G,Report: down 4-1 in the 3rd then OT (92-96)
+nhl-2014-wcf-g7,nhl,2014-06-01,Kings,Blackhawks,5,4,,G,Report: 2014 WCF Game 7 OT
+nhl-2014-scf-g5,nhl,2014-06-13,Kings,Rangers,3,2,,G,Report: Cup clincher in 2OT
+nhl-2019-r1-g7-sj-vgk,nhl,2019-04-23,Sharks,Golden Knights,5,4,,G,Report: 4 power-play goals in 4:01 then OT (92-96)
+mcbb-2016-championship,mcbb,2016-04-04,Villanova,North Carolina,77,74,,G,Report: Jenkins at the buzzer (93-97)
+mcbb-2021-final-four-gonzaga-ucla,mcbb,2021-04-03,Gonzaga,UCLA,93,90,,G,Report: Suggs bank at the OT buzzer
+mcbb-2008-championship,mcbb,2008-04-07,Kansas,Memphis,75,68,,G,Report: Chalmers tying 3 then OT
+wcbb-2017-msst-uconn,wcbb,2017-03-31,Mississippi St,UConn,66,64,,G,Report: ended UConn's 111-game streak in OT
+wcbb-2018-nd-uconn,wcbb,2018-03-30,Notre Dame,UConn,91,89,,G,Report: Ogunbowale at the OT buzzer
+wcbb-2018-championship,wcbb,2018-04-01,Notre Dame,Mississippi St,61,58,,G,Report: Ogunbowale with 0.1 s left
+wcbb-2019-championship,wcbb,2019-04-07,Baylor,Notre Dame,82,81,,G,Report: one-point title game
+wc-2022-final,wc,2022-12-18,Argentina,France,3,3,,G,Report: 2022 World Cup final (96-100)
+wc-2018-bel-jpn,wc,2018-07-02,Belgium,Japan,3,2,,G,Report: Belgium from 2-0 down with a 90+4 winner (88-93)
+wc-2014-final,wc,2014-07-13,Germany,Argentina,1,0,,G,Report: Gotze 113'
+wc-2006-final,wc,2006-07-09,Italy,France,1,1,,G,Report: Zidane red card then penalties
+wc-2010-usa-alg,wc,2010-06-23,United States,Algeria,1,0,,G,Report borderline: Donovan 91' (85-90; advancement swing not modeled)
+wc-2014-ger-bra,wc,2014-07-08,Germany,Brazil,7,1,,MAX35,Report negative control: 7-1 semifinal (<=35)
+wwc-2011-qf-usa-bra,wwc,2011-07-10,United States,Brazil,2,2,,G,Report: Wambach 120+2 then penalties
+wwc-2011-final,wwc,2011-07-17,Japan,United States,2,2,,G,Report: Japan equalized 81' and 117' then penalties
+wwc-2015-sf-usa-ger,wwc,2015-06-30,United States,Germany,2,0,,MIN78,Report allowed outlier: missed Germany penalty (78-86)
+wwc-2019-sf-usa-eng,wwc,2019-07-02,United States,England,2,1,,G,Report: saved England penalty late
+wwc-2023-qf-aus-fra,wwc,2023-08-12,Australia,France,0,0,,G,Report: 20-kick shootout
+olywsoc-2012-sf-usa-can,olywsoc,2012-08-06,United States,Canada,4,3,,G,Report: Morgan 120+3
+olysoc-2016-final,olysoc,2016-08-20,Brazil,Germany,1,1,,G,Report: Neymar's winning penalty
+olyhockey-2026-final,olyhockey,2026-02-22,USA,Canada,2,1,,G,Report: 2026 men's gold in 3-on-3 OT (88-93)
+olywhockey-2026-final,olywhockey,2026-02-19,USA,Canada,2,1,,G,Report: 2026 women's gold in OT
+olyhockey-2010-final,olyhockey,2010-02-28,Canada,USA,3,2,,G,Report: Crosby golden goal
+olywhockey-2014-final,olywhockey,2014-02-20,Canada,USA,3,2,,G,Report: Canada tied it with 0:55 left then OT
+olywhockey-2018-final,olywhockey,2018-02-22,USA,Canada,3,2,,G,Report: shootout gold

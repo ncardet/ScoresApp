@@ -131,31 +131,39 @@ Everything you're likely to edit lives in `site/config/`:
 
 ## How the rating works
 
-Each game is measured on eight components, each normalized to 0–1. They are combined with the
-weights in `rating.js` (stakes also multiplies the result), and placed as a percentile among up to
-1,500 backfilled games of the same league (`site/data/calibration/`). The percentile maps to 0–100
-so the median game is 50 and the top ~12.5% are 85+.
+Engine v5 follows a teardown of 73 all-time great games: what makes a game Great is mostly *when*
+it was decided. Each game is measured on the components below (each 0–1), combined with per-sport
+weights in `rating.js`, and placed as a percentile among up to 1,500 backfilled games of the same
+league (`site/data/calibration/`). The percentile becomes 52 + 17.5·z, so the median game is 52 and
+the top ~3% are 85+. Bonuses are added, the same past games are re-ranked on the total, and stakes
+multiply only the part above 50.
 
 | Component | What it measures |
 |---|---|
-| Swing (GEI) | Σ\|ΔWin probability\| normalized by game length: the core. Sampled every 0.5% of the game, late swings weighted more. |
-| Late closeness | Share of the final 20% (plus OT) with win probability between 30% and 70%, or within one score. |
-| Lead changes | Lead changes and ties, weighted 1 + 2t² so late ones count up to 3×. |
-| Comeback | How low the winner's (or, live, the current leader's) win probability fell. |
-| Novelty | Overtime, extra innings, shootouts, walk-offs, no-hitters, hat tricks, 40/50-point games, red cards, 15+/17+ point comebacks. |
-| Pace | Scoring (and shots, for soccer and hockey) versus league norms. |
-| Stakes | Playoffs, elimination games, Game 7s and finals, rivalries, ranked-vs-ranked college games. Scaled by how competitive the game was, and also applied as a multiplier (×(1 + 0.37 × stakes)). |
-| Quality | Team quality (records, AP ranks): two good teams beat two bad ones. |
+| Decided late (finish) | When the last lead change or tie came, or the last time the winner's win probability was under 90%, if later. exp(−6·(1 − τ)), +0.10 for a walk-off, buzzer-beater or stoppage-time winner. |
+| Biggest single swing | The largest one-play change in win probability, late-weighted, or how unlikely the swing was for the side it helped. |
+| Comeback | How low the winner's win probability fell, on a log scale (0.5% = full credit), counting more when the low point came late. |
+| Momentum swings (GEI) | Σ\|ΔWin probability\| normalized by game length, sampled every 0.5% of the game, weighted e^{kt} toward the end. |
+| Late closeness | Share of the final 20% (plus OT) within one score or with win probability between 30% and 70%. |
+| Late lead changes | Lead changes plus half for ties in the final 20% and overtime: 1 − e^{−0.6·n}. |
+| Quality, pace | Team quality and scoring versus league norms: lift the rest by at most 10%, never subtract. |
 
+- **Bonuses (rating points):** overtime scaled by how rare it is in the sport (NFL/NBA/college
+  basketball +7, MLB extras +6, NHL regular season +3.7, NHL playoff OT +6, soccer extra time +6 and
+  penalties +4 more), an upset bonus up to +8 for an underdog winning a close game, and up to +8 for
+  other rare moments (no-hitters, hat tricks...).
+- **Stakes:** ×1.00 regular season up to ×1.30 for winner-take-all (Game 7, Super Bowl, finals, gold
+  medal games, an F1 title decider), applied above 50 only, so a dull final stays dull.
 - **Win probability:** ESPN's per-play value is used for NFL, college football, NBA, both college
   basketball leagues and MLB. NHL and soccer use Poisson models from score and time remaining;
   details are in `site/js/rating/wp.js` and DECISIONS.md.
 - **Predicted:** see the next section.
 - **Live:** w × predicted + (1 − w) × measured so far, w = (1 − progress)². It freezes at the final.
 - **F1:** only races are rated: on-track lead changes and passes (pit-stop reshuffles don't count),
-  the P1–P2 gap late, a charge through the field, safety cars and red flags, and championship stakes.
-- **Explanations:** the sheet lists the components that drove the number, e.g. "3 lead changes, 2 in
-  the 4th quarter · 4th quarter within one possession · Overtime".
+  the P1–P2 gap late, how far back the winner was (recovery depth), safety cars and red flags, a
+  bonus for a sub-second finish and for late neutralisations, and championship stakes.
+- **Explanations:** the sheet lists the components that drove the number, e.g. "Came back from 19
+  down · Decided in the final moments · Go-ahead score in the final seconds".
 
 ## How predictions work
 

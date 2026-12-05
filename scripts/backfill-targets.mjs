@@ -27,7 +27,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, arr) =>
 const LEAGUE_KEYS = args.leagues ? String(args.leagues).split(',') : [...Object.keys(SEASONS), 'f1'];
 const CONC = +args.concurrency || 6;
 export const TARGET_DIR = join(CACHE_DIR, '..', 'targets');
-export const TARGET_VERSION = 2; // 2: ESPN reversed home/away play scores are detected and fixed
+export const TARGET_VERSION = 3; // 2: reversed home/away play scores fixed; 3: engine v5 base measurements
 const r4 = (x) => (Number.isFinite(x) ? Math.round(x * 10000) / 10000 : 0);
 
 const favIds = (league) => new Set(FAVORITES.filter((f) => f.leagues.includes(league)).map((f) => String(f.id)));
@@ -75,7 +75,7 @@ async function backfillLeague(league) {
       const c = cache[g.id];
       if (!c) return true;
       if (c.error) return false;
-      return !c.b?.swb || stale({ ...c, neutral: g.neutral });
+      return !c.b?.fw || stale({ ...c, neutral: g.neutral });
     });
     const t0 = Date.now();
     let n = 0;
@@ -87,7 +87,7 @@ async function backfillLeague(league) {
         const m = measure(detail);
         const o = detail.odds;
         cache[g.id] = {
-          b: Object.fromEntries(Object.entries(m.base).map(([k, v]) => [k, Array.isArray(v) ? v : r4(v)])),
+          b: Object.fromEntries(Object.entries(m.base).map(([k, v]) => [k, Array.isArray(v) || v == null ? v : r4(v)])),
           src: m.timeline.source === 'espn' ? 1 : 0,
           line: o && (o.home != null || o.spread != null) ? { h: o.home, a: o.away, d: o.draw, sp: o.spread, ou: o.overUnder, det: o.details || '' } : null,
           fb: detail.predictor?.home ?? null,

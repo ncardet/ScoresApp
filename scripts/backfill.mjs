@@ -9,7 +9,7 @@
 //   node scripts/backfill.mjs --leagues f1 --years 2024,2025,2026
 // Behind an HTTPS proxy add NODE_USE_ENV_PROXY=1 (Node >= 22.21).
 //
-// Files store RAW component values per game, so changing weights in config/rating.js does not
+// Files store base measurements per game (engine v5: see BASE_COLUMNS in rating/score.js), so changing weights in config/rating.js does not
 // require re-running this. Re-run once a season (or when the engine's maths changes).
 
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -95,7 +95,7 @@ async function backfillLeague(key) {
       const detail = await a.summary(g);
       if (!detail.plays?.length && !detail.soccer?.goals) throw new Error('no plays');
       const m = measure(detail);
-      rows.push(COMPONENTS.map((c) => r4(m.raw[c])));
+      rows.push(COMPONENTS.map((c) => { const v = m.base[c]; return Array.isArray(v) ? v.map((x) => Math.round(x * 1000) / 1000) : v == null ? null : r4(v); }));
       prior.push(r4(m.priorRaw));
       if (m.timeline.source === 'espn') espn++; else model++;
     } catch (e) {
@@ -158,7 +158,7 @@ async function backfillF1() {
         const m = measureF1(detail);
         rows.push(F1_COMPONENTS.map((c) => r4(m.raw[c])));
         prior.push(r4(f1PriorRaw({ circuit: s.circuit_short_name, gpName: s.location, isRace: true }, standings, raceIndex).raw));
-        console.log(`  f1 ${year} R${raceIndex + 1} ${s.location}: lead changes ${m.raw.leadChanges}, overtakes ${m.raw.overtakes}, gap ${m.raw.finalGap.toFixed(2)}, incidents ${m.raw.incidents.toFixed(2)}, stakes ${m.raw.stakes.toFixed(2)}`);
+        console.log(`  f1 ${year} R${raceIndex + 1} ${s.location}: lead changes ${m.raw.leadChanges}, overtakes ${m.raw.overtakes}, gap ${m.raw.finalGap.toFixed(2)}, incidents ${m.raw.incidents.toFixed(2)}, stakes ${m.raw.stakes.toFixed(2)}, recovery ${m.raw.recovery.toFixed(2)}`);
       } catch (e) {
         console.log(`  f1 ${year} ${s.location}: skipped (${e.message})`);
       }

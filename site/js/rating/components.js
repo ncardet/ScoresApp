@@ -38,51 +38,134 @@ export function resample(points, progress, step) {
   return out;
 }
 
-/** Integral of the late weight 1 + k*t^2 over [0, p] (overtime weighs 1 + k). */
-function weightMass(p, k) {
+/** Late weight w(t) = e^(k t), normalised so its mean over regulation is 1 (overtime = w(1)). */
+export function lateWeight(t, k) {
+  if (!k) return 1;
+  return (Math.exp(k * Math.min(Math.max(t, 0), 1)) * k) / (Math.exp(k) - 1);
+}
+
+/** Integral of w over [0, p] (overtime weighs w(1)). */
+export function weightMass(p, k) {
   const a = Math.min(p, 1);
-  return a + (k * a ** 3) / 3 + Math.max(0, p - 1) * (1 + k);
+  const reg = k ? (Math.exp(k * a) - 1) / (Math.exp(k) - 1) : a;
+  return reg + Math.max(0, p - 1) * lateWeight(1, k);
+}
+
+/** Bin centre for the per-tenth bins (bin 10 = overtime). */
+const binT = (i) => (i === 10 ? 1 : (i + 0.5) / 10);
+
+/**
+ * Swing (GEI): sum |dWP| on a fixed grid (config swingResample), late-weighted with w(t) and
+ * normalised by the elapsed weight mass. Also returns, per tenth of regulation (+ overtime):
+ *   bins  summed swing        mxb  biggest single swing
+ * and `su`, the most surprising swing: -log2 of the benefiting side's win chance just before a
+ * swing of at least maxSwing.minForSurprise, late-weighted.
+ */
+export function swing(points, progress, k = 0) {
+  const step = RATING.swingResample || 0;
+  const series = step ? resample(points, progress, step) : points.filter((p) => p.t <= progress + 1e-9);
+  const bins = new Array(11).fill(0);
+  const mxb = new Array(11).fill(0);
+  let sum = 0;
+  let lateSum = 0;
+  let su = 0;
+  let best = null;
+  const late = 1 - RATING.lateWindow;
+  const minSurprise = RATING.maxSwing?.minForSurprise ?? 0.15;
+  for (let i = 1; i < series.length; i++) {
+    const d = series[i].wp - series[i - 1].wp;
+    const a = Math.abs(d);
+    const t = series[i].t;
+    const b = t >= 1 ? 10 : Math.min(9, Math.floor(t * 10));
+    sum += a;
+    bins[b] += a;
+    if (a > mxb[b]) mxb[b] = a;
+    if (t >= late) lateSum += a;
+    const rel = lateWeight(t, k) / lateWeight(1, k);
+    if (!best || a * rel > best.v) best = { v: a * rel, d: a, t, side: d > 0 ? 'home' : 'away', before: d > 0 ? series[i - 1].wp : 1 - series[i - 1].wp };
+    if (a >= minSurprise) {
+      const before = d > 0 ? series[i - 1].wp : 1 - series[i - 1].wp;
+      su = Math.max(su, Math.log2(1 / Math.max(before, 0.005)) * rel);
+    }
+  }
+  const elapsed = Math.max(progress, 1 / RATING.maxSwingExtrapolation);
+  return { raw: swingFromBins(bins, elapsed, k), sum, lateSum, bins, mxb, su, best, elapsed };
+}
+
+/** Swing from per-tenth bins with late exponent k (see swing()). */
+export function swingFromBins(bins, elapsed, k) {
+  let s = 0;
+  for (let i = 0; i < bins.length; i++) s += bins[i] * lateWeight(binT(i), k);
+  return s / weightMass(Math.max(elapsed, 1 / RATING.maxSwingExtrapolation), k);
+}
+
+/** Biggest single swing, late-weighted relative to the end of regulation. */
+export function maxSwingFromBins(mxb, k) {
+  let m = 0;
+  for (let i = 0; i < mxb.length; i++) m = Math.max(m, (mxb[i] || 0) * lateWeight(binT(i), k) / lateWeight(1, k));
+  return m;
+}
+
+/** Score for the biggest swing S and the surprise (bits): max of the two, 0..1. */
+export function maxSwingScore(S, bits) {
+  const c = RATING.maxSwing;
+  const s = Math.min(1, S / c.full) ** c.power;
+  const sur = Math.min(1, (bits || 0) / c.surpriseBits);
+  return Math.max(s, sur);
+}
+
+/** Comeback on a log scale: winner's lowest win probability m (floored), weighted by when. */
+export function comebackScore(minWp, tMin) {
+  const { floor, lateBase } = RATING.comeback;
+  const m = Math.max(minWp, floor);
+  const c = clamp01(Math.log(0.5 / m) / Math.log(0.5 / floor));
+  return c * (lateBase + (1 - lateBase) * clamp01(tMin ?? 1));
+}
+
+/** Finish: how late the last lead change or tie came (tau as a share of regulation). */
+export function finishScore(tau, flag) {
+  const { decay, flag: bonus } = RATING.finish;
+  return Math.min(1, Math.exp(-decay * (1 - Math.min(Math.max(tau, 0), 1))) + (flag ? bonus : 0));
+}
+
+/** Win-probability lock levels for `lastBelowT` (finish.wpLock picks one). */
+export const LOCK_LEVELS = [0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
+
+/**
+ * For each lock level L, the last time (share of regulation) the winner's (or current leader's)
+ * win probability was below L: when a game the winner held on to was last in doubt, even if
+ * the trailing side never scored again (a failed 2-point try, a saved penalty).
+ */
+export function lastBelowT(points, end, side) {
+  const out = LOCK_LEVELS.map(() => 0);
+  if (!side) return LOCK_LEVELS.map(() => end);
+  for (const p of points) {
+    if (p.t > end + 1e-9) break;
+    const w = side === 'home' ? p.wp : 1 - p.wp;
+    LOCK_LEVELS.forEach((L, i) => { if (w < L) out[i] = p.t; });
+  }
+  return out;
+}
+
+/** Late lead changes: changes + half for ties in the final 20% and overtime. */
+export function lateLeadChangeScore(count) {
+  return 1 - Math.exp(-RATING.lateLeadChanges.rate * count);
 }
 
 /**
- * Swing (GEI): (T_reg / T_elapsed) * sum |dWP|. Two configurable refinements (config/rating.js):
- *   swingResample   sample WP on a fixed grid so per-play noise does not pile up
- *   swingLateBoost  a swing at time t counts 1 + k*t^2, normalised so a game with evenly
- *                   spread swings scores the same as the plain GEI (k = 0 is textbook GEI)
+ * Time of the last change in who leads (a lead taken, lost or tied), as a share of regulation.
+ * 0 when nobody ever scored.
  */
-export function swing(points, progress) {
-  const k = RATING.swingLateBoost || 0;
-  const step = RATING.swingResample || 0;
-  const series = step ? resample(points, progress, step) : points.filter((p) => p.t <= progress + 1e-9);
-  let sum = 0;
-  let weightedSum = 0;
-  let lateSum = 0;
-  const late = 1 - RATING.lateWindow;
-  for (let i = 1; i < series.length; i++) {
-    const d = Math.abs(series[i].wp - series[i - 1].wp);
-    const t = series[i].t;
-    sum += d;
-    weightedSum += d * (1 + k * Math.min(t, 1) ** 2); // overtime (t > 1) gets the full late weight
-    if (t >= late) lateSum += d;
+export function lastLeadChangeT(scores, progress) {
+  let prev = 0;
+  let tau = 0;
+  for (let i = 1; i < scores.length; i++) {
+    const s = scores[i];
+    if (s.t > progress + 1e-9) break;
+    const sign = Math.sign(s.hs - s.as);
+    if (sign !== prev) { tau = s.t; prev = sign; }
   }
-  const elapsed = Math.max(progress, 1 / RATING.maxSwingExtrapolation);
-  // Swing per tenth of regulation (+ overtime), so the late weighting can be re-tuned from cache.
-  const bins = new Array(11).fill(0);
-  for (let i = 1; i < series.length; i++) {
-    const t = series[i].t;
-    bins[t >= 1 ? 10 : Math.min(9, Math.floor(t * 10))] += Math.abs(series[i].wp - series[i - 1].wp);
-  }
-  return { raw: weightedSum / weightMass(elapsed, k), sum, lateSum, bins, elapsed };
-}
-
-/** Swing from per-tenth bins with late boost k (see swing()). */
-export function swingFromBins(bins, elapsed, k) {
-  let s = 0;
-  for (let i = 0; i < bins.length; i++) {
-    const t = i === 10 ? 1 : (i + 0.5) / 10;
-    s += bins[i] * (1 + k * Math.min(t, 1) ** 2);
-  }
-  return s / weightMass(Math.max(elapsed, 1 / RATING.maxSwingExtrapolation), k);
+  return tau;
 }
 
 /** Fraction of [start, end] that is close (WP in band or margin within one score). */
@@ -123,6 +206,8 @@ export function leadChanges(scores, progress, live) {
   let changes = 0;
   let ties = 0;
   let lateCount = 0;
+  let lateChanges = 0;
+  let lateTies = 0;
   let lastChangeT = null;
   for (let i = 1; i < scores.length; i++) {
     const s = scores[i];
@@ -135,7 +220,10 @@ export function leadChanges(scores, progress, live) {
     else if (sign !== 0 && lastLeader !== 0 && sign !== lastLeader) { changes++; counted = true; lastChangeT = s.t; }
     if (counted) {
       weighted += w;
-      if (s.t >= late) lateCount++;
+      if (s.t >= late) {
+        lateCount++;
+        if (sign === 0) lateTies++; else lateChanges++;
+      }
     }
     if (sign !== 0) lastLeader = sign;
     prevSign = sign;
@@ -147,7 +235,8 @@ export function leadChanges(scores, progress, live) {
     const p = Math.max(progress, 0.25);
     raw = weighted * full / (p + boost * p ** 3 / 3);
   }
-  return { raw, changes, ties, late: lateCount, lastChangeT };
+  const lateScore = lateChanges + RATING.lateLeadChanges.tie * lateTies;
+  return { raw, changes, ties, late: lateCount, lateChanges, lateTies, lateScore, lastChangeT };
 }
 
 /** Comeback: lowest win probability of the eventual winner (final) or the current leader (live). */
@@ -174,7 +263,7 @@ export function comeback(points, scores, progress, final, result) {
       const d = side === 'home' ? s.as - s.hs : s.hs - s.as;
       if (d > deficit) deficit = d;
     }
-    const raw = clamp01((0.5 - minWp) / 0.45);
+    const raw = comebackScore(minWp, 1);
     // t = when the winner (leader) was in the deepest hole: late comebacks matter more.
     if (raw > best.raw || (raw === best.raw && deficit > best.deficit)) best = { raw, minWp, side, deficit, t: tMin };
   }
@@ -211,17 +300,27 @@ export function novelty(tl, detail, result) {
   const plays = detail.plays || [];
   const final = tl.final;
   const maxPeriod = Math.max(game.period || 0, ...plays.map((p) => p.period || 0));
+  // Extra time, for the rarity-scaled overtime bonus.
+  const extra = { ot: 0, shootout: false, pens: false, innings: 0, sdRounds: 0, playoff: game.seasonType === 3 };
 
   if (['basketball', 'football', 'hockey'].includes(lg.sport)) {
     let ot = Math.max(0, maxPeriod - lg.periods);
     const shootout = lg.sport === 'hockey' && game.seasonType !== 3 && (maxPeriod >= 5 || plays.some((p) => p.shootout) || /SO/.test(game.detail || ''));
-    if (shootout) ot = 1;
+    extra.ot = ot;
+    if (shootout) {
+      ot = 1;
+      extra.ot = 1;
+      extra.shootout = true;
+      const attempts = plays.filter((p) => p.shootout && /shot|goal|save|miss/i.test(`${p.type} ${p.text}`)).length;
+      extra.sdRounds = Math.max(0, Math.ceil(attempts / 2) - 3);
+    }
     if (ot >= 1) add('overtime', N.overtime + (ot - 1) * N.extraOvertime, ot === 1 ? 'Overtime' : `${ot} overtimes`);
     if (shootout) add('shootout', N.shootout, 'Shootout');
   }
   if (lg.sport === 'baseball') {
     const innings = Math.max(maxPeriod, game.period || 0);
     if (innings > 9) add('extraInnings', N.extraInnings, `Extra innings (${innings})`);
+    extra.innings = Math.max(0, innings - 9);
   }
   if (lg.sport === 'soccer') {
     const ke = detail.soccer?.keyEvents || [];
@@ -229,6 +328,9 @@ export function novelty(tl, detail, result) {
     const pens = /PEN|penalt/i.test(game.detail || '') || ke.some((k) => k.shootout) || game.home?.shootout != null;
     if (et) add('overtime', N.overtime, 'Extra time');
     if (pens) add('penalties', N.penalties, 'Penalty shootout');
+    extra.ot = et ? 1 : 0;
+    extra.pens = !!pens;
+    if (pens) extra.sdRounds = Math.max(0, Math.ceil(ke.filter((k) => k.shootout).length / 2) - 5);
     const reds = ke.filter((k) => /red-card/.test(k.type)).length || (game.soccer?.events || []).filter((e) => e.type === 'red').length;
     if (reds) add('redCard', N.redCard * Math.min(2, reds), reds === 1 ? 'Red card' : `${reds} red cards`);
     // Hat trick.
@@ -343,11 +445,15 @@ export function novelty(tl, detail, result) {
     if (deficit >= need) add('bigComeback', N.bigComeback, `Came back from ${deficit} down`);
   }
   const raw = clamp01(flags.reduce((a, f) => a + f.weight, 0));
-  return { raw, flags };
+  // Bonus points from flags whose drama the components don't already measure (hat tricks,
+  // no-hitters, 40-point games, red cards...).
+  const skip = new Set(RATING.noveltyExplainOnly || []);
+  const points = Math.min(RATING.noveltyCap ?? 8, (RATING.noveltyCap ?? 8) * flags.filter((f) => !skip.has(f.key)).reduce((a, f) => a + f.weight, 0));
+  return { raw, flags, extra, points };
 }
 
 /** The score at which the eventual winner took the lead for good. */
-function lastGoAhead(scores, result) {
+export function lastGoAhead(scores, result) {
   const sign = result === 1 ? 1 : -1;
   let idx = -1;
   for (let i = scores.length - 1; i >= 1; i--) {

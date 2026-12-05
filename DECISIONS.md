@@ -81,20 +81,50 @@ Newest at the bottom of each section.
     "result share" = P(win) + ½·P(draw), so draws count as halfway.
   - Basketball/football fallback: Brownian motion on the margin (σ per league).
   - Baseball fallback: normal approximation on remaining runs (σ ≈ 4.4).
-- **GEI swing is resampled every 0.5% of regulation and late-weighted.** ESPN's NBA win probability
-  jitters on every free throw and rebound, so the plain per-play sum is ~9 even in ordinary games and
-  hides late drama. Both settings live in `config/rating.js`: `swingResample: 0` and
-  `swingLateBoost: 0` give the textbook GEI.
-- **Weights** (engine v4): swing .29, stakes .19, comeback .17, closeness .16, novelty .16, lead
-  changes .10, quality .06, pace .04, plus a **stakes amplifier**: the weighted score is multiplied
-  by (1 + 0.37 × stakes), where stakes is already scaled by how competitive the game was. Tuned
-  against the labeled fixtures (see "Post-game rating changes" below). Calibration files store raw
-  component values, so changing weights or amplifiers never needs a new backfill; changing
-  `swingLateBoost` or `comebackLateness` does (they shape the raw swing and comeback values).
-- **Calibration:** the rating is the percentile among up to 1,500 backfilled games per league from the
-  backtest seasons (2–3 seasons; all 91 races 2023–2026 for F1), mapped so the median is 50 and the
-  87.5th percentile is 85. About 12.5% of games are Great. `scripts/backtest.mjs` rewrites
-  `site/data/calibration/*.json`; the rating tuner uses the identical deterministic sample.
+- **Engine v5** follows the teardown of 73 all-time great games (Dec 2026). Its main finding: what
+  makes a game Great is mostly *when* it was decided. 86% were settled in the final ~10% or in extra
+  time, many had one huge late swing or a deep comeback, and stakes lift close games but shouldn't
+  rescue blowouts.
+- **In-game components** (each 0..1), weighted per sport (`weightsBySport` in `config/rating.js`):
+  - *finish*: F = exp(−6·(1 − τ)) (+0.10 for a walk-off, buzzer-beater, stoppage-time winner). τ is
+    the later of the last lead change or tie and the last time the winner's win probability was below
+    90%. The second clause catches games the winner held on to: a failed two-point try, a saved
+    penalty, a one-goal lead under siege.
+  - *biggest swing*: the largest single |ΔWP|, late-weighted, scored min(1, S/0.56)^0.7, or the
+    "surprise" (−log2 of the benefiting side's win chance before the play) if larger.
+  - *comeback*: log curve on the winner's lowest win probability with a 0.5% floor,
+    log(0.5/m)/log(100), × (0.8 + 0.2·when the low point came).
+  - *late lead changes*: 1 − exp(−0.6·(changes + ½ ties)) in the final 20% and overtime.
+  - *swing* (GEI), resampled every 0.5% of regulation and late-weighted with w(t) = e^{kt}
+    (k 2.7 football, 2.5 basketball, 2.0 baseball, 3.0 soccer and hockey).
+  - *closeness*: share of the late game within one score.
+  - *quality* and *pace* only **lift** the rest (up to ×1.10), so a blowout between good,
+    high-scoring teams stays at the bottom and low scoring never subtracts.
+- **Weights** (tuned from the report's table): football swing .20, biggest swing .21, comeback .24,
+  closeness .15, finish .19, lead changes .10; basketball leans on finish (.39) and comeback (.27);
+  baseball on biggest swing (.23) and finish (.20); hockey on closeness (.23); soccer on biggest
+  swing, finish (.20 each) and closeness (.17).
+- **Bonuses** (rating points, added on the curve): overtime scaled by how rare it is,
+  min(10, 2.5·ln(1/p)) (NFL, NBA and college basketball +7, MLB extras +6 plus 1 per extra inning up
+  to +4, NHL regular season +3.7, NHL playoff overtime +6 plus 2 per extra period, soccer extra time
+  +6 and penalties +4 more, sudden-death rounds +1 each up to +4); an **upset** bonus up to +8 when
+  the winner's pre-game chance was under 45% and the game was one-score or went to overtime; other
+  novelty (hat trick, no-hitter...) up to +8.
+- **Stakes are a multiplier on the part above 50**: 50 + (v − 50)·m, with m 1.00 regular season,
+  1.03 rivalry/ranked, 1.08 playoff, 1.12 elimination, 1.15 semifinal/conference final, 1.18
+  title series, 1.22 title-series elimination, 1.30 winner-take-all (Game 7, Super Bowl, a final,
+  a gold-medal game, an F1 title decider). A dull final stays dull.
+- **Calibration: median 52, top 3% Great.** The composite's percentile among the league's past
+  games becomes 52 + 17.5·z. Bonuses are then added and the same past games are **re-ranked** on
+  that total (second pass), so overtime and upsets reorder games without inflating the share of
+  Great. Result per league: median 52.0–52.2, 2.8–3.4% of regular-season games Great, ~25% Dull.
+  Calibration files store base measurements (`BASE_COLUMNS` in `rating/score.js`), so weights,
+  k, the finish lock and the bonuses can all change without a new backfill. Files from engine v4 are
+  ignored (the app falls back to a normal curve until they're replaced).
+- **Win-probability fallbacks** (when ESPN has none): soccer red cards cut that side's scoring rate
+  to 0.7×, a missed or saved penalty counts as a swing (expected value before the kick, the miss
+  after), NHL power plays raise the scoring rate 2.5× while they last and the trailing team gets an
+  empty-net boost in the final 2 minutes.
 - **Predicted ratings** come from the pre-game model (see "Pre-game predictions" below). The old
   "every game starts at 50" prior is gone.
 - **Live blending:** live = w·predicted + (1 − w)·in-game, w = (1 − progress)², as the addendum
@@ -102,11 +132,13 @@ Newest at the bottom of each section.
   final whistle none.
 - **"Involvement of a favorite" is not part of the rating number.** Favorites only change Watch
   Priority (+5), which orders lists. With pinning turned on in Settings they are also pinned to the top.
-- **Stakes** feed both the prediction and a small in-game component: playoffs, elimination games, a
+- **Stakes** feed the prediction and the post-game multiplier: playoffs, elimination games, a
   Game 7 / final / second leg, configured rivalries, and ranked-vs-ranked college games. ESPN's series
   record on a finished game already includes that game, so it is backed out to get the true stakes.
-- **F1:** only the race is rated (lead changes, overtakes, P1–P2 gap over the final 20% of laps,
-  safety cars/VSC/red flags, championship stakes from per-race standings points).
+- **F1:** only the race is rated: lead changes, on-track passes, P1–P2 gap over the final 20% of
+  laps, safety cars/VSC/red flags, and **recovery depth** (the winner's worst running position after
+  lap 1, log2(position)·6, capped at 30). Bonuses: a win by under 1 s +4 (under 0.25 s +7), each
+  neutralisation in the final third +3 (max +9). A title decider gets the ×1.30 multiplier.
 - **Final ratings are frozen** and cached per game in IndexedDB, keyed by engine version, so each
   finished game is fetched once.
 
@@ -416,29 +448,54 @@ Newest at the bottom of each section.
 
 ## Post-game rating changes (addendum)
 
-- **Labeled fixtures:** 57 rows in `test/fixtures/labeled_games.csv`; 56 saved as trimmed summaries
-  (`test/fixtures/labeled/`). The 2021 Belgian GP (two laps behind the safety car) was dropped:
-  OpenF1 has no lap data before 2023 (`_dropped.json`).
-- **Tuning:** `scripts/tune-rating.mjs --search` runs a seeded random search plus local refinement
-  over the weights, the stakes amplifier, comeback lateness, late swing boost and soccer closeness
-  trust, scoring the labeled hit rate, the 11 classic fixtures, "no Great below 75" and the margin
-  inside each band, with a small pull toward the previous settings. It evaluates the rounded values
-  exactly as written to `config/rating.js`, against the same calibration rows the app loads.
-- **Main change:** stakes became mostly a *multiplier* (×(1 + 0.37 × stakes)) instead of only an
-  additive weight. As an additive term, a heavy stakes weight capped every regular-season classic
-  below playoff games; as a multiplier it lifts a tense Game 7 or final without rescuing a dull one.
-- **Result: 50 of 56 fixtures in band (89%), one short of the 90% target.** No Great fixture rates
-  below 75 and no Dull fixture is predicted Great. The 90% assertion stays in the test suite as a
-  visible TODO (so a known one-fixture shortfall doesn't block deploys) next to a hard guard that it
-  never drops below 50/56. A longer search, a late-swing credit and judging competitiveness on the
-  late game only were all tried; none found a 46th team-sport fixture without breaking others.
-- **Remaining team-sport misses (5/50):** the 2022 Pac-12 title game (labeled Dull; USC led 17–3 and
-  it was 24–27 early in the 4th, so it measures as competitive), the 2023 men's NCAA final (labeled
-  Dull, rates 51: SDSU got within five late), two regular-season NFL classics (Bengals–Ravens 2024 at
-  83 and Bills–Ravens 2025 at 77: one-way comebacks score modest total swing and little late
-  closeness), and the 2025 UEL final (labeled Dull, rates 70: a 1–0 final reads as tense). A
-  "late swing" credit was tried for the comeback games and left off (it didn't help and pushed an
-  ugly Giants–Jets overtime game into Great).
+- **Engine v5 (Dec 2026)** rebuilt the post-game rating from the 73-game teardown (see "Ratings").
+  Every backtest game (about 22,000 across 14 leagues, plus 92 F1 races) was re-downloaded and
+  re-measured, the calibration files were rewritten, and the pre-game model was refit to the new
+  ratings (`reports/backtest.md`).
+- **Labeled fixtures:** 96 rows in `test/fixtures/labeled_games.csv`: the original 57 plus 39 from
+  the report's playlist (MLB, NHL and college basketball classics; the World Cup, Women's World Cup
+  and Olympic soccer and hockey finals as test-only leagues that borrow UCL, NWSL and NHL
+  calibration). Two negative controls: Super Bowl XLVIII (≤20) and Germany 7–1 Brazil (≤35).
+- **Tuning:** `scripts/tune-rating.mjs --search` perturbs the per-sport weights, the late exponents,
+  the swing scale, the finish decay and lock, comeback lateness and soccer closeness trust. It
+  scores the labeled hit rate, the classic fixtures, the base rates (Great ~3% of regular-season
+  games, median 50–55) and a pull toward the report's weights (without it, ~90 fixtures get
+  overfit with erratic weights).
+- **Two structural fixes found while tuning:**
+  - Pace and quality used to *add*, so they ranked blowouts among themselves (Super Bowl XLVIII sat
+    at the 19th percentile). They now lift the rest by at most 10%.
+  - The bonuses pushed Great to 4.5–6% of games, so the second ranking pass now re-ranks past games
+    after their bonuses.
+  - **Finish** also counts when a held lead was last in doubt (winner below 90% win probability),
+    which caught failed two-point tries, saved penalties and one-goal leads under siege.
+- **Result: 60 of 95 fixtures in band (63%).** The 90% target was set for the old 12.5%-Great scale
+  and stays in the suite as a visible TODO. Hard guards: never below 60/95, no Great fixture below
+  50, blowout controls never Good, no Dull game predicted Great. The base rates hold in every
+  league (median 52.0–52.2, Great 2.8–3.4%).
+- **Great labels now in Good (75–84), the expected cost of a 3% curve:** Peach Bowl 2022 (82),
+  Bournemouth–Luton (75), 2016 NCAA final (80), 2016 World Series Game 7 (80), Bengals–Ravens 2024
+  and Ravens–Bills 2025 (76), Stanley Cup Final 2014 Game 5 (77), Dallas–Colorado Game 7 (80), the
+  2016 Olympic soccer final (81), the 2018 women's Olympic hockey final (81), the 2014 World Cup
+  final (76), USC–UConn 2024 (81), Australia–France 2023 (80), and the Aces' 2025 semifinal
+  Game 5 (76, now a "good" classic fixture).
+- **Real disagreements (listed, not tuned away):**
+  - Rated lower than labeled: Super Bowl LVII (71) and the 2025 AFC Championship (68) score full
+    finish and closeness, but so do many NFL games, and their single swings and comebacks were
+    moderate. Bills–Ravens 2025 (58): the failed two-point try registers, but not enough. Stanley
+    Cup Final 2024 Game 7 (55): decided in the 2nd period, then a held one-goal lead. USC–UCLA 2022
+    (67), UCLA–USC 2025 (71). USA–Germany 2015 (47, report says ≥78) and USA–England 2019 (56):
+    model win probability only, and a missed penalty at 0–0 is a modest swing. USA–Algeria 2010
+    (67): the report's drama was group advancement, which isn't modeled. The 2010 and 2026 men's
+    Olympic finals (65, 70): ESPN has 0–8 plays for them.
+  - Rated higher than labeled: Giants–Jets 2023 overtime (95, labeled Good) is a genuine
+    statistical classic (comeback from a 0.1% win chance, overtime) between two weak teams. The
+    2022 Pac-12 title game (62), the 2023 CFP final (41), USC–Notre Dame 2023 (49), the 2023 NCAA
+    final (55) and the 2025 UEL final (56) are labeled Dull but don't fall in their league's bottom
+    quarter. The 2025 NBA Finals Game 7 (44, labeled Good) was decided before the 4th quarter.
+    Super Bowl XLVIII rates 26 against a cap of 20.
+- **F1:** with the 3% curve over 92 races, Canada 2024 (68), Interlagos 2024 (71) and Australia 2025
+  (76) are Good rather than Great; both Monaco races stay Dull and Abu Dhabi 2025 OK (3/6). Weights
+  unchanged: the search found no better set without fitting six races.
 
 ## Data quirks found while backtesting
 
@@ -452,8 +509,9 @@ Newest at the bottom of each section.
 - **OpenF1's overtakes feed counts pit-cycle position changes** (188 "overtakes" at Monaco 2025). F1
   passes and lead changes are now counted on track: only between drivers who didn't pit on the lap
   before, during or after. Added a *charge* component (places a podium finisher made up after lap 1),
-  so a drive like Interlagos 2024 (P17 to the win) registers.
-- **F1 weights after the fixes:** on-track passes .30, safety cars/red flags .26, fight for the win
+  so a drive like Interlagos 2024 (P17 to the win) registers (engine v5 replaced it with recovery
+  depth).
+- **F1 weights after the fixes (engine v4):** on-track passes .30, safety cars/red flags .26, fight for the win
   .20, stakes .08, lead changes .06, charge .05, chosen on the 6 labeled races with every component
   kept meaningful (an unconstrained search zeroed lead changes and charge, which would be fitting six
   races). Result 5/6: Interlagos 2024 89, Australia 2025 86, both Monaco races Dull, Abu Dhabi 2025

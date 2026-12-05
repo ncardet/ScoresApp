@@ -1,18 +1,24 @@
 // Calibration: raw scores -> 0..100 by percentile within each league.
 //
-// site/data/calibration/<league>.json holds RAW component values for a sample of past games
-// (written by scripts/backfill.mjs). On load we compute:
-//   scales  95th percentile of swing / lead changes / pace (normalises those components)
-//   finals  sorted raw scores of past games under the CURRENT weights
-//   prior   sorted pre-game prior scores
+// site/data/calibration/<league>.json holds base measurements for a sample of past games
+// (BASE_COLUMNS in score.js; written by scripts/backtest.mjs --write and scripts/backfill.mjs).
+// On load we compute:
+//   scales     95th percentile of swing / pace (normalises those components)
+//   finals     sorted composites of past games under the CURRENT weights
+//   withBonus  sorted curve values + bonuses of the same games (second ranking pass)
+//   prior      sorted pre-game prior scores
 // so editing weights in config/rating.js never needs a new backfill.
 
 import RATING from '../../config/rating.js';
 import { normCdf } from './wp.js';
+import { LEAGUE_BY_KEY } from '../core/leagues.js';
+import { f1Bonus } from './f1.js';
+import { BASE_COLUMNS, componentsFrom, normalize, composite, weightsFor, percentileToRating, bonusFrom } from './score.js';
 
-export const COMPONENTS = ['swing', 'closeness', 'leadChanges', 'comeback', 'novelty', 'pace', 'stakes', 'quality', 'lateSwing'];
-export const F1_COMPONENTS = ['leadChanges', 'overtakes', 'finalGap', 'incidents', 'stakes', 'charge'];
-const SCALED = ['swing', 'leadChanges', 'pace', 'lateSwing'];
+export { normalize } from './score.js';
+export const COMPONENTS = BASE_COLUMNS;
+export const F1_COMPONENTS = ['leadChanges', 'overtakes', 'finalGap', 'incidents', 'stakes', 'recovery', 'margin', 'lateSc'];
+const SCALED = ['swing', 'pace'];
 const F1_SCALED = ['leadChanges', 'overtakes'];
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -42,47 +48,6 @@ export function percentile(sorted, x) {
   return (lo + 0.5 + frac) / n;
 }
 
-/** Piecewise-linear percentile -> rating map (config `curve`). */
-export function curveValue(p, curve = RATING.curve) {
-  const x = clamp01(p);
-  for (let i = 1; i < curve.length; i++) {
-    const [x0, y0] = curve[i - 1];
-    const [x1, y1] = curve[i];
-    if (x <= x1) return y0 + ((x - x0) / (x1 - x0 || 1)) * (y1 - y0);
-  }
-  return curve[curve.length - 1][1];
-}
-
-/**
- * Normalise raw components to 0..1. Stakes only amplify a game that was actually competitive:
- * the stakes component is scaled by sqrt(competitiveness), the best of closeness, swing,
- * lead changes and (late) comeback, so a blowout final gets little credit for being a final.
- */
-export function normalize(raw, scales) {
-  // A big swing in the final tenth (a late comeback) earns swing credit on its own.
-  const late = raw.lateSwing != null && scales.lateSwing ? clamp01(raw.lateSwing / scales.lateSwing) : 0;
-  const n = {
-    swing: Math.max(clamp01(raw.swing / scales.swing), (RATING.lateSwingCredit ?? 0) * late),
-    closeness: clamp01(raw.closeness),
-    leadChanges: clamp01(raw.leadChanges / scales.leadChanges),
-    comeback: clamp01(raw.comeback),
-    novelty: clamp01(raw.novelty),
-    pace: clamp01(raw.pace / scales.pace),
-  };
-  // How competitive the game really was. "Within one goal" is the norm in soccer, so closeness
-  // is trusted less there.
-  const closeTrust = scales.closeTrust ?? 1;
-  // compLate: judge competitiveness on the late game (final-tenth swing instead of whole-game
-  // swing), so a final that was tense early but decided late gets little stakes boost.
-  const swingC = RATING.compLate && raw.lateSwing != null && scales.lateSwing ? late : n.swing;
-  const comp = Math.max(n.closeness * closeTrust, swingC, n.leadChanges, n.comeback);
-  // Stakes and team quality amplify a competitive game; they cannot rescue a blowout.
-  n.stakes = clamp01(raw.stakes) * comp;
-  n.quality = 0.5 + (clamp01(raw.quality ?? 0.5) - 0.5) * comp;
-  n.qualityC = (clamp01(raw.quality ?? 0.5) - 0.5) * 2 * comp; // -1..1, for the quality amplifier
-  return n;
-}
-
 /**
  * Weighted average of the normalized components, then multiplied by (1 + sum of amplifier × value):
  * an amplifier (stakes) scales the in-game excitement instead of adding to it, so a regular-season
@@ -108,33 +73,50 @@ export function normalizeF1(raw, scales) {
     finalGap: clamp01(raw.finalGap),
     incidents: clamp01(raw.incidents),
     stakes: clamp01(raw.stakes),
-    charge: clamp01(raw.charge ?? 0),
+    recovery: clamp01(raw.recovery ?? 0),
   };
 }
 
-/** Build a usable calibration object from a calibration file (or defaults when missing). */
+/**
+ * Build a usable calibration object from a calibration file (or defaults when missing).
+ * Team sports: rows are base measurements (BASE_COLUMNS, engine v5); files from an older engine
+ * are ignored until the backfill is re-run (the fallback normal curve is used meanwhile).
+ */
 export function prepareCalibration(file, league) {
   const isF1 = league === 'f1';
-  const defaults = isF1 ? RATING.f1.scales : (RATING.leagues[league]?.scales || { swing: 3, leadChanges: 8, pace: 1.6 });
-  const empty = { league, n: 0, scales: { ...defaults }, finals: null, prior: null, generated: null };
+  const defaults = isF1 ? RATING.f1.scales : (RATING.leagues[league]?.scales || { swing: 3, pace: 1.6 });
+  const closeTrust = !isF1 && RATING.leagues[league]?.goalsPerGame ? (RATING.soccerCloseTrust ?? 0.6) : 1;
+  const empty = { league, n: 0, scales: { ...defaults, closeTrust }, finals: null, prior: null, generated: null };
   if (!file?.rows?.length) return empty;
-  const cols = file.columns || (isF1 ? F1_COMPONENTS : COMPONENTS);
-  const rows = file.rows.map((r) => {
-    const o = Object.fromEntries(cols.map((c, i) => [c, r[i]]));
-    if (!isF1 && o.quality == null) o.quality = 0.5;
-    return o;
-  });
-  const scales = { ...defaults, closeTrust: RATING.leagues[league]?.goalsPerGame ? (RATING.soccerCloseTrust ?? 0.6) : 1 };
+  const cols = file.columns || [];
+  if (isF1 ? !cols.includes('recovery') : !cols.includes('swb')) return { ...empty, stale: true };
+  const rows = file.rows.map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i]])));
+  const comps = isF1 ? rows : rows.map((b) => componentsFrom(b, league));
+  const scales = { ...defaults, closeTrust };
   for (const k of isF1 ? F1_SCALED : SCALED) {
-    const v = quantile(rows.map((r) => r[k]).filter(Number.isFinite).sort(asc), 0.95);
+    const v = quantile(comps.map((r) => r[k]).filter(Number.isFinite).sort(asc), 0.95);
     if (v > 0) scales[k] = v;
   }
-  const weights = isF1 ? RATING.f1.weights : RATING.weights;
-  const finals = rows.map((r) => (isF1 ? weighted(normalizeF1(r, scales), weights) : weighted(normalize(r, scales), weights, RATING.amplifiers))).sort(asc);
+  const scores = comps.map((c) => (isF1 ? weighted(normalizeF1(c, scales), RATING.f1.weights) : composite(normalize(c, scales), weightsFor(league))));
+  const finals = [...scores].sort(asc);
+  // Second pass: the same games on the curve plus their bonuses, so a rating is a
+  // percentile among past games after overtime / upset / novelty points.
+  const bonusOf = (i) => (isF1 ? f1Bonus(rows[i]).total : bonusFrom(rows[i], league).total);
+  const withBonus = scores.map((x, i) => percentileToRating(percentile(finals, x)) + bonusOf(i)).sort(asc);
   const prior = Array.isArray(file.prior) && file.prior.length ? [...file.prior].filter(Number.isFinite).sort(asc) : null;
-  return { league, n: rows.length, scales, finals, prior, generated: file.generated || null, seasons: file.seasons || null };
+  return { league, n: rows.length, scales, finals, withBonus, prior, generated: file.generated || null, seasons: file.seasons || null };
 }
 
+/**
+ * Curve value plus bonuses -> final position among past games (before stakes). Without a sample,
+ * the bonuses simply add.
+ */
+export function rerank(v, cal) {
+  if (!(cal?.withBonus?.length >= 20)) return v;
+  return percentileToRating(percentile(cal.withBonus, v));
+}
+
+/** Composite score -> calibrated rating (before bonuses and stakes): 52 + 17.5 z(percentile). */
 export function rawToRating(raw, cal) {
   let p;
   if (cal?.finals?.length >= 20) p = percentile(cal.finals, raw);
@@ -142,7 +124,7 @@ export function rawToRating(raw, cal) {
     const { median, spread } = RATING.fallbackDistribution;
     p = normCdf((raw - median) / spread);
   }
-  return curveValue(p);
+  return percentileToRating(p);
 }
 
 /**
@@ -186,7 +168,9 @@ async function readJson(url) {
 /** Calibration for a league (cached). Never throws: falls back to defaults. */
 export function getCalibration(league) {
   if (!cache.has(league)) {
-    cache.set(league, readJson(new URL(`${league}.json`, CAL_DIR))
+    // Test-only leagues (World Cup, Olympics) borrow a core league's past games.
+    const file = LEAGUE_BY_KEY[league]?.calibrateAs || league;
+    cache.set(league, readJson(new URL(`${file}.json`, CAL_DIR))
       .then((file) => prepareCalibration(file, league))
       .catch(() => prepareCalibration(null, league)));
   }

@@ -47,7 +47,9 @@ function parseProbable(list) {
   const p = (list || []).find((x) => /probableStarting(Pitcher|Goalie)/i.test(x.name || '')) || null;
   const name = p?.athlete?.displayName || p?.athlete?.fullName;
   if (!name) return null;
-  const stat = (abbr) => num((p.statistics || []).find((x) => x.abbreviation === abbr)?.displayValue);
+  // Scoreboard: a flat array. Summary header: {splits: {categories: [...]}}.
+  const stats = Array.isArray(p.statistics) ? p.statistics : p.statistics?.splits?.categories || [];
+  const stat = (abbr) => num(stats.find((x) => x.abbreviation === abbr)?.displayValue);
   const out = { name, id: p.athlete?.id != null ? String(p.athlete.id) : null };
   if (/Pitcher/i.test(p.name)) Object.assign(out, { era: stat('ERA'), wins: stat('W'), losses: stat('L'), saves: stat('SV') });
   return out;

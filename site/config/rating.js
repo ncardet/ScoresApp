@@ -10,7 +10,7 @@
 
 export default {
   // Bump when the maths changes, so cached final ratings are recomputed.
-  version: 4,
+  version: 5,
 
   bands: [
     { min: 85, key: 'great', label: 'Great' },
@@ -19,59 +19,86 @@ export default {
     { min: 0, key: 'dull', label: 'Dull' },
   ],
 
-  // Percentile -> rating. 50th percentile = 50; 87.5th = 85, so ~12.5% of games are Great.
-  curve: [[0, 0], [0.5, 50], [0.875, 85], [1, 100]],
+  // Engine v5 ("what makes a game Great"): a game is placed as a percentile among past games of
+  // its league, turned into a z-score and mapped to 52 + 17.5 z, so the median game is 52, the
+  // 77th percentile 65, the 25th 40 and the 97th 85 (about 3% of regular-season games are Great).
+  // Extra-time, upset and novelty bonuses are then added and stakes multiply the part above 50.
+  calibration: { median: 52, sd: 17.5, pMin: 0.002, pMax: 0.998 },
 
-  // In-game component weights (normalised by their sum).
-  weights: {
-    swing: 0.29,        // Game Excitement Index: sum of |change in win probability|, length-normalised
-    closeness: 0.16,    // share of the final 20% of the game spent close
-    leadChanges: 0.10,  // lead changes and ties, late ones weighted more
-    comeback: 0.17,     // how low the winner's (or current leader's) win probability got
-    novelty: 0.16,      // overtime, walk-offs, no-hitters, hat tricks, 40-point games, red cards...
-    pace: 0.04,         // scoring / shots vs league norm
-    stakes: 0.19,       // playoffs, elimination, rivalry, ranked matchup (scaled by competitiveness)
-    quality: 0.06,      // team quality (records / AP ranks): two good teams beat two bad ones
+  // Component weights per sport (each row sums to 1). Every component is 0..1:
+  //   swing        late-weighted win-probability volatility (GEI), scaled by the league's 95th pct
+  //   maxSwing     the single biggest late swing (or the most surprising one)
+  //   comeback     how low the winner's win probability fell (log scale), weighted by when
+  //   closeness    share of the final 20% (plus overtime) that was within one score or 30-70%
+  //   finish       how late the last lead change or tie came
+  //   leadChanges  lead changes (+ half for ties) in the final 20% and overtime
+  //   quality/pace team quality and scoring rate: a lift of up to 2 x weight on the rest (x1.10),
+  //                so they never rescue a blowout and low scoring never subtracts
+  weightsBySport: {
+    football: { swing: 0.20, maxSwing: 0.21, comeback: 0.24, closeness: 0.15, finish: 0.19, leadChanges: 0.10, quality: 0.03, pace: 0.02 },
+    basketball: { swing: 0.07, maxSwing: 0.21, comeback: 0.27, closeness: 0.14, finish: 0.39, leadChanges: 0.03, quality: 0.03, pace: 0.02 },
+    baseball: { swing: 0.04, maxSwing: 0.23, comeback: 0.09, closeness: 0.09, finish: 0.20, leadChanges: 0.08, quality: 0.03, pace: 0.02 },
+    hockey: { swing: 0.10, maxSwing: 0.17, comeback: 0.17, closeness: 0.23, finish: 0.19, leadChanges: 0.12, quality: 0.03, pace: 0.02 },
+    soccer: { swing: 0.04, maxSwing: 0.20, comeback: 0.15, closeness: 0.17, finish: 0.20, leadChanges: 0.10, quality: 0.03, pace: 0.02 },
   },
-  // Amplifiers multiply the weighted in-game score by (1 + a x value): stakes (0..1, already
-  // scaled by how competitive the game was) and centred team quality (-1..1). Tuned on the
-  // labeled fixtures with calibration rebuilt from the backfill (scripts/tune-rating.mjs --search).
-  amplifiers: { stakes: 0.37, qualityC: 0.02 },
 
-  comebackLateness: 0.64,     // comeback counts (1 - x) + x * t, t = when the winner's deepest hole came
-  soccerCloseTrust: 0.6,      // soccer: "within a goal" is the norm, so late closeness counts this much
+  // Late weighting w(t) = e^(k t), normalised to a mean of 1 over regulation (overtime = w(1)).
+  // k = 2.5 makes a swing in the final tenth count ~10x one in the opening minutes.
+  lateK: { football: 2.7, basketball: 2.5, baseball: 2.0, soccer: 3.0, hockey: 3.0 },
+  maxSwing: { full: 0.56, power: 0.7, minForSurprise: 0.15, surpriseBits: 5 },
+  comeback: { floor: 0.005, lateBase: 0.8 },
+  // finish: F = exp(-decay (1 - tau)) (+flag for a walk-off / buzzer / stoppage-time winner).
+  // tau = later of the last lead change or tie and the last time the winner's win probability
+  // was below wpLock (one of 0.7 .. 0.95): a held lead that was still in doubt.
+  finish: { decay: 6, flag: 0.1, wpLock: 0.9, heldCredit: 1 },
+  lateLeadChanges: { rate: 0.6, tie: 0.5 },
+  soccerCloseTrust: 0.35,      // soccer: "within a goal" is the norm, so late closeness counts this much
+
+  // Bonuses in rating points, added after calibration.
+  overtime: {
+    // Share of games that go past regulation; bonus = min(cap, 2.5 ln(1 / p)).
+    rate: { nfl: 0.06, cfb: 0.07, nba: 0.06, wnba: 0.06, mcbb: 0.06, wcbb: 0.06, mlb: 0.09, nhl: 0.23 },
+    perLn: 2.5,
+    cap: 10,
+    extraInning: 1, extraInningCap: 4,       // per inning past the 10th
+    hockeyPlayoff: 6, hockeyExtraOt: 2,      // sudden death, no shootout
+    soccerExtraTime: 6, penalties: 4,
+    suddenDeathRound: 1, suddenDeathCap: 4,  // penalty / shootout rounds past the regulation five (three)
+  },
+  upset: { max: 8, from: 0.45, span: 0.3 },
+  noveltyCap: 8,                              // hat tricks, no-hitters, 40-point games... (points)
+  // Stakes multipliers (see stakesTier in js/rating/prior.js).
+  stakesTiers: { rivalry: 0.03, playoff: 1.08, elimination: 1.12, semifinal: 1.15, titleSeries: 1.18, titleElimination: 1.22, winnerTakeAll: 1.3 },
 
   swingResample: 0.005,       // sample win probability every 0.5% of regulation (0 = every play)
-  swingLateBoost: 2.24,          // a swing at time t (0..1) counts 1 + boost * t^2 (0 = textbook GEI)
-  lateSwingCredit: 0,         // swing >= this x (final-tenth swing / its league 95th percentile); tried, off
-  compLate: false,            // judge competitiveness (for the amplifiers) on late swing only; tried, off
   lateWindow: 0.2,            // "late" = final 20% of regulation (plus any overtime)
   closeWp: [0.3, 0.7],        // win probability band that counts as close
-  leadChangeLateBoost: 2,     // a lead change at time t (0..1) counts 1 + boost * t^2
+  leadChangeLateBoost: 2,     // live projection: a lead change at time t counts 1 + boost * t^2
   maxSwingExtrapolation: 4,   // live: cap on T_reg / T_elapsed while the game is young
 
-  // Novelty flags: each adds its weight, the component is capped at 1.
+  // Novelty flags. Overtime, walk-offs, late winners and comebacks are explained by these flags
+  // but scored by the components and bonuses above; the rest add `weight x noveltyCap` points.
   novelty: {
-    overtime: 0.45,          // per OT period, first one; later ones add `extraOvertime`
+    overtime: 0.45,
     extraOvertime: 0.2,
     extraInnings: 0.4,
-    shootout: 0.3,           // NHL shootout
-    penalties: 0.55,         // soccer penalty shootout
-    noHitterLive: 0.8,       // no-hitter in progress after the 6th
+    shootout: 0.3,
+    penalties: 0.55,
+    noHitterLive: 0.8,
     noHitter: 1.0,
     hatTrick: 0.35,
-    fortyPoints: 0.3,        // 40+ point individual game (basketball)
+    fortyPoints: 0.3,
     fiftyPoints: 0.5,
     walkOff: 0.55,
-    lateWinner: 0.4,         // go-ahead score in the final ~1% of regulation or in OT
-    redCard: 0.18,           // per red card, max 2 counted
-    bigComeback: 0.5,        // 15+ (basketball) or 17+ (football) point comeback
-    // League-only flags (see leagueNovelty): rare in the WNBA, routine in the NBA.
-    lateComeback: 0.55,      // overturned a deficit of lateComebackPoints+ in the final minute
+    lateWinner: 0.4,
+    redCard: 0.18,
+    bigComeback: 0.5,
+    lateComeback: 0.55,
     tripleDouble: 0.3,
-    twentyTwenty: 0.3,       // 20 points and 20 rebounds
+    twentyTwenty: 0.3,
   },
-  // Points down for a "big comeback": per league first, then per sport (WNBA: 12+, NBA: 15+).
+  // Flags that are reasons only (their drama is already in the components and bonuses).
+  noveltyExplainOnly: ['overtime', 'extraInnings', 'shootout', 'penalties', 'walkOff', 'lateWinner', 'bigComeback', 'lateComeback', 'noHitterLive'],
   bigComebackPoints: { basketball: 15, football: 17, wnba: 12 },
   lateComebackPoints: { wnba: 7 },
   leagueNovelty: { wnba: ['lateComeback', 'tripleDouble', 'twentyTwenty'] },
@@ -93,8 +120,11 @@ export default {
   sports: {
     basketball: { kind: 'margin' },
     football: { kind: 'margin' },
-    hockey: { kind: 'poisson', otHomeEdge: 0.52 },
-    soccer: { kind: 'poisson' },
+    // Power play: x2.5 scoring while it lasts; pulled goalie in the final 2 minutes of a one- or
+    // two-goal game: the trailing side scores at +100% and the leading side at +200% (empty net).
+    hockey: { kind: 'poisson', otHomeEdge: 0.52, ppRate: 2.5, emptyNetMinutes: 2, emptyNetTrail: 1, emptyNetLead: 2 },
+    // Red card: x0.7 scoring for the short-handed side; penalties are scored 76% of the time.
+    soccer: { kind: 'poisson', redCardRate: 0.7, penaltyConversion: 0.76 },
     baseball: { kind: 'runs' },
   },
 
@@ -116,6 +146,13 @@ export default {
     mls: { goalsPerGame: 3.0, totalNorm: 3.0, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     nwsl: { goalsPerGame: 2.7, totalNorm: 2.7, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     wsl: { goalsPerGame: 3.0, totalNorm: 3.0, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    // Test-only leagues (rating fixtures from World Cups and Olympics).
+    wc: { goalsPerGame: 2.6, totalNorm: 2.6, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    wwc: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    olysoc: { goalsPerGame: 2.8, totalNorm: 2.8, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    olywsoc: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    olyhockey: { goalsPerTeam: 2.8, totalNorm: 5.6, shotNorm: 56, scales: { swing: 2.6, leadChanges: 6, pace: 1.6 } },
+    olywhockey: { goalsPerTeam: 2.8, totalNorm: 5.6, shotNorm: 56, scales: { swing: 2.6, leadChanges: 6, pace: 1.6 } },
     // Optional leagues: no backfill, so these defaults set the scale (normal-curve calibration).
     seriea: { goalsPerGame: 2.6, totalNorm: 2.6, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     uecl: { goalsPerGame: 2.8, totalNorm: 2.8, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
@@ -123,7 +160,7 @@ export default {
   },
 
   // Used only if a league has no calibration file: raw score -> percentile via a normal curve.
-  fallbackDistribution: { median: 0.36, spread: 0.11 },
+  fallbackDistribution: { median: 0.3, spread: 0.3 }, // v5 composite across the core leagues
 
   // Rivalries by league: pairs of ESPN team ids. Add your own.
   rivalries: {
@@ -143,10 +180,14 @@ export default {
   f1: {
     // On-track passes and neutralisations carry the most weight; tuned on the labeled races with
     // every component kept meaningful (scripts/tune-rating.mjs --f1, constrained).
-    weights: { leadChanges: 0.06, overtakes: 0.3, finalGap: 0.2, incidents: 0.26, stakes: 0.08, charge: 0.05 },
+    weights: { leadChanges: 0.08, overtakes: 0.3, finalGap: 0.24, incidents: 0.22, recovery: 0.16 },
     scales: { leadChanges: 6, overtakes: 120 },
     closeGapSeconds: 1.5,
-    chargeNorm: 10,             // places gained by a podium finisher after lap 1 for a full "charge"
+    chargeNorm: 10,             // places gained by a podium finisher after lap 1 (a reason only)
+    recoveryPerDoubling: 6,     // winner's worst running position after lap 1: log2(pos) x 6, cap 30
+    recoveryCap: 30,
+    // Rating points: winning margin under 1 s / 0.25 s; each SC / red flag in the final third.
+    bonus: { marginSecond: 4, marginQuarter: 7, lateSc: 3, lateScCap: 9 },
     // Circuits where passing is easy/hard nudge the pre-race prediction (substring match).
     overtakingCircuits: { up: ['Las Vegas', 'Interlagos', 'Bahrain', 'Shanghai', 'Spa', 'Baku', 'Jeddah', 'Miami', 'Austin'], down: ['Monaco', 'Hungaroring', 'Marina Bay', 'Zandvoort', 'Imola'] },
   },
