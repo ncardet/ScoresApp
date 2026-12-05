@@ -3,7 +3,7 @@
 // favorites, services and hidden leagues locally from the Settings screen.
 
 import FAVORITES from '../../config/favorites.js';
-import { MY_SERVICES } from '../../config/services.js';
+import { MY_SERVICES, EXTRA_SERVICES } from '../../config/services.js';
 import { LEAGUES } from './leagues.js';
 
 const KEY = 'sideline.settings.v1';
@@ -15,7 +15,10 @@ const SERVICES_BEFORE = ['YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', '
 function services(saved) {
   if (!Array.isArray(saved.services)) return [...MY_SERVICES];
   const known = new Set(Array.isArray(saved.servicesKnown) ? saved.servicesKnown : SERVICES_BEFORE);
-  return MY_SERVICES.filter((s) => saved.services.includes(s) || !known.has(s));
+  return [
+    ...MY_SERVICES.filter((s) => saved.services.includes(s) || !known.has(s)),
+    ...EXTRA_SERVICES.filter((s) => saved.services.includes(s)), // extras start off
+  ];
 }
 
 function read() {

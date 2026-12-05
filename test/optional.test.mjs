@@ -14,7 +14,7 @@ function withStorage(saved, fn) {
 }
 
 test('optional leagues: the probed ones only (Unrivaled is not on ESPN), each with an adapter', () => {
-  assert.deepEqual(OPTIONAL_LEAGUES.map((l) => l.key), ['seriea', 'uecl', 'uwcl', 'nascar', 'tennis', 'ufc']);
+  assert.deepEqual(OPTIONAL_LEAGUES.map((l) => l.key), ['uwcl', 'nascar', 'tennis', 'ufc']);
   assert.ok(!LEAGUES.some((l) => /unrivaled/i.test(`${l.key} ${l.name}`)), 'no slug, no toggle');
   for (const l of OPTIONAL_LEAGUES) {
     assert.ok(ADAPTERS[l.key]?.scoreboard, `${l.key} adapter`);
@@ -22,6 +22,7 @@ test('optional leagues: the probed ones only (Unrivaled is not on ESPN), each wi
   }
   assert.equal(CORE_LEAGUES.length + OPTIONAL_LEAGUES.length, LEAGUES.length);
   assert.ok(CORE_LEAGUES.some((l) => l.key === 'wnba'), 'the WNBA is core');
+  assert.ok(['seriea', 'uecl'].every((k) => CORE_LEAGUES.some((l) => l.key === k)), 'Serie A and the Conference League moved to core (Dec 2026)');
 });
 
 test('optional leagues are off by default; switching one on adds it (and its chip) on that phone', async () => {
@@ -34,7 +35,7 @@ test('optional leagues are off by default; switching one on adds it (and its chi
     saveSettings({ optionalLeagues: ['tennis'] });
     const on = enabledLeagues().map((l) => l.key);
     assert.ok(on.includes('tennis'));
-    assert.ok(!on.includes('seriea'));
+    assert.ok(!on.includes('uwcl'));
     // Standings chips: only leagues with standings (not tennis, NASCAR or UFC).
     assert.ok(!enabledLeagues().filter((l) => l.standings !== false).some((l) => l.key === 'tennis'));
   });
@@ -43,10 +44,10 @@ test('optional leagues are off by default; switching one on adds it (and its chi
 test('the brief leaves optional leagues out unless brief.includeOptional is on', async () => {
   const { briefLeagues } = await import('../scripts/build-brief.mjs');
   const keys = (brief) => briefLeagues(brief).map((l) => l.key);
-  assert.ok(!keys({ includeOptional: false, optionalLeagues: ['seriea'] }).includes('seriea'));
+  assert.ok(!keys({ includeOptional: false, optionalLeagues: ['uwcl'] }).includes('uwcl'));
   assert.ok(!keys(undefined).some((k) => OPTIONAL_LEAGUES.some((l) => l.key === k)));
-  const on = keys({ includeOptional: true, optionalLeagues: ['seriea'] });
-  assert.ok(on.includes('seriea'));
+  const on = keys({ includeOptional: true, optionalLeagues: ['uwcl'] });
+  assert.ok(on.includes('uwcl'));
   assert.ok(!on.includes('tennis'), 'only the listed optional leagues');
   assert.ok(on.includes('wnba') && on.includes('nba'), 'core leagues always');
 });

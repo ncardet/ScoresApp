@@ -736,3 +736,59 @@ the "Scoreboard" icon (HOME 23 / AWAY 9), which shipped briefly in a Ball-style 
     - the header mark has its sidelines and ten yard ticks, and no tile or outline
   - Chrome reports no installability errors for the manifest. Lighthouse 12 dropped its PWA audit;
     Chrome's own check over the DevTools protocol is what that audit reported.
+
+## Version 1 (December 2026)
+
+Five changes, now that the app isn't limited to the services I used to pay for.
+
+- **Version number.** The brand bar shows a pill (`v1.0`) on every screen, before the TV and
+  refresh buttons.
+  - The deploy stamps it into `site/version.js` with `scripts/stamp-version.mjs`: `1.n`, where n
+    counts the commits after a fixed `BASE` that change the app, minus one, so the release that
+    added this is v1.0 and each later app push adds 0.1.
+  - The nightly "Predictions" and "Morning brief" commits only touch `site/data`, and the backtest
+    refits `site/config/prediction.json`; both are left out, so the number means "the app changed".
+  - The deploy now checks out the full history (`fetch-depth: 0`) to count.
+  - The phone remembers the last version it ran (`core/updated.js`) and shows "Updated to v1.x"
+    once. The first run, and dev builds (unstamped, shown as "dev"), say nothing.
+  - The service worker already skipped waiting; `app.js` now reloads once on `controllerchange`, so
+    a new deploy takes over on this open rather than the next one.
+- **Look Ahead calendar.** A month grid above the existing list, which is unchanged.
+  - Counts and best-rating dots come from `data/predictions.json` (14 days) plus any day the app
+    has already loaded. Fetching every day of a month from ESPN would be ~25 leagues × 30 days of
+    requests, so other days load when tapped (`loadDay`) and then show their counts.
+  - Past days open Today's view for that date, which already has results and final ratings.
+  - The chips filter the calendar too. `core/calendar.js` builds the grid and is unit-tested.
+- **Tab bar on iPhone.** In the home-screen app the fixed tab bar drifted up the screen while
+  scrolling (iOS moves `position: fixed` elements while it bounces the page or resizes the visible
+  area). Nothing above it had a transform, so no CSS slip to fix. The screen is now a fixed frame:
+  `body` is `100dvh` and doesn't scroll, `#app` is a flex column, `<main>` is the only scroller and
+  the tab bar is the last flex item. Scroll memory and pull-to-refresh read `<main>`.
+  `test/update.test.mjs` scrolls Settings and Look Ahead in an emulated iPhone 15 and checks the
+  bar never moves and the page itself never scrolls.
+- **European leagues** are core leagues: LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie,
+  Scottish Premiership, Conference League, Liga F, Première Ligue and Vrouwen Eredivisie.
+  - Serie A and the Conference League moved from optional to core. Anyone who had them on keeps
+    them; nothing is switched off.
+  - ESPN has no Frauen-Bundesliga, Serie A Femminile or SWPL feed (they aren't in its league list),
+    so those three couldn't be added.
+  - Each has three seasons backfilled (2023-24 to 2025-26) and its own calibration file; medians
+    land at 51–53 like the other leagues. The backtest picks rules or fitted per league
+    (`reports/backtest.md`). Before kickoff, Ligue 1 and Bundesliga predictions rank games barely
+    better than chance (within-day ρ near 0), like MLB and the NHL; the post-game rating doesn't
+    depend on that.
+  - The Conference League joins the UCL/UEL Elo pool. The partner league was hard-coded as
+    "the other of UCL/UEL" in three scripts; `poolPartners()` in `predict/elo.js` now lists every
+    league sharing a pool.
+  - Table formats: title, Champions League places and relegation per league.
+  - Where to watch: beIN Sports (Ligue 1) maps to Fubo, and DAZN (Liga F, Première Ligue) to DAZN;
+    both are new `EXTRA_SERVICES`, off until switched on. LaLiga, Bundesliga and Eredivisie are on
+    ESPN/ESPN+ (YouTube TV), Serie A and the SPL on CBS Sports Network/Paramount+.
+- **Ranking by services.** Watch Priority gains +10 (`priority.watchable`) when ESPN lists a
+  broadcaster on one of the services switched on in Settings.
+  - Games on none of them, or with no broadcaster listed, get +0: they're never pushed down, only
+    the watchable ones up.
+  - With every service off, no game gets the boost, so the top games come from everything, and
+    Today's TV filter is greyed out (tapping it says to pick services) instead of hiding every game.
+  - The rating number never changes; this is ordering only. The brief and nightly predictions use
+    `MY_SERVICES`.

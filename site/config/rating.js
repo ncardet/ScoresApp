@@ -146,6 +146,16 @@ export default {
     mls: { goalsPerGame: 3.0, totalNorm: 3.0, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     nwsl: { goalsPerGame: 2.7, totalNorm: 2.7, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     wsl: { goalsPerGame: 3.0, totalNorm: 3.0, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    laliga: { goalsPerGame: 2.6, totalNorm: 2.6, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    seriea: { goalsPerGame: 2.7, totalNorm: 2.7, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    bundesliga: { goalsPerGame: 3.1, totalNorm: 3.1, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    ligue1: { goalsPerGame: 2.8, totalNorm: 2.8, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    eredivisie: { goalsPerGame: 3.1, totalNorm: 3.1, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    spl: { goalsPerGame: 2.7, totalNorm: 2.7, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    uecl: { goalsPerGame: 2.8, totalNorm: 2.8, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    ligaf: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 22, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    premiereligue: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 22, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    vrouwen: { goalsPerGame: 3.2, totalNorm: 3.2, shotNorm: 22, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     // Test-only leagues (rating fixtures from World Cups and Olympics).
     wc: { goalsPerGame: 2.6, totalNorm: 2.6, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     wwc: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
@@ -153,9 +163,7 @@ export default {
     olywsoc: { goalsPerGame: 2.9, totalNorm: 2.9, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
     olyhockey: { goalsPerTeam: 2.8, totalNorm: 5.6, shotNorm: 56, scales: { swing: 2.6, leadChanges: 6, pace: 1.6 } },
     olywhockey: { goalsPerTeam: 2.8, totalNorm: 5.6, shotNorm: 56, scales: { swing: 2.6, leadChanges: 6, pace: 1.6 } },
-    // Optional leagues: no backfill, so these defaults set the scale (normal-curve calibration).
-    seriea: { goalsPerGame: 2.6, totalNorm: 2.6, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
-    uecl: { goalsPerGame: 2.8, totalNorm: 2.8, shotNorm: 25, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
+    // Optional league: no backfill, so these defaults set the scale (normal-curve calibration).
     uwcl: { goalsPerGame: 3.2, totalNorm: 3.2, shotNorm: 24, scales: { swing: 2.2, leadChanges: 5, pace: 1.9 } },
   },
 
@@ -174,6 +182,12 @@ export default {
     epl: [['364', '368'], ['364', '360'], ['364', '382'], ['359', '367']], // Liverpool v Everton, Man Utd, Man City; Arsenal v Spurs
     mls: [['18966', '187']],                                     // LAFC v LA Galaxy (El Trafico)
     nwsl: [['21422', '21423']],                                  // Angel City v San Diego Wave
+    laliga: [['86', '83'], ['83', '93'], ['86', '1068']],        // El Clásico; Barça v Espanyol; Madrid derby
+    seriea: [['110', '103'], ['111', '107'], ['104', '113']],    // Derby della Madonnina; Derby d'Italia; Derby della Capitale
+    bundesliga: [['132', '124'], ['124', '131']],                // Der Klassiker; Revierderby
+    ligue1: [['160', '176']],                                    // Le Classique
+    eredivisie: [['139', '148'], ['139', '142']],                // De Klassieker; Ajax v PSV
+    spl: [['256', '257']],                                       // Old Firm
   },
 
   // F1 race rating weights (race only; other sessions are not rated).

@@ -4,9 +4,10 @@
 
 import { h, clear, fill, logo, sportIcon } from './dom.js';
 import { getSettings, saveSettings, resetSettings } from '../core/settings.js';
-import { MY_SERVICES } from '../../config/services.js';
+import { MY_SERVICES, EXTRA_SERVICES } from '../../config/services.js';
 import { coverage } from '../core/watch.js';
-import { appHeader } from './components.js';
+import { appHeader, openVersionSheet } from './components.js';
+import { versionLabel, builtAt } from '../../version.js';
 import { THEMES, readTheme, setTheme } from '../core/theme.js';
 import { CORE_LEAGUES, OPTIONAL_LEAGUES, LEAGUE_BY_KEY } from '../core/leagues.js';
 import PREDICTION from '../../config/prediction.json' with { type: 'json' };
@@ -16,7 +17,7 @@ import { sourceStatus } from '../adapters/espn/client.js';
 import { formatStamp } from '../core/time.js';
 import { getCalibration, ENGINE_VERSION } from '../rating/index.js';
 
-const ALL_SERVICES = [...new Set([...MY_SERVICES, 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix'])];
+const ALL_SERVICES = [...new Set([...MY_SERVICES, 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix', ...EXTRA_SERVICES])];
 
 function row(...children) {
   return h('div', { class: 'set-row' }, ...children);
@@ -66,7 +67,9 @@ export function settingsView(root) {
         if (on) set.add(svc); else set.delete(svc);
         saveSettings({ services: ALL_SERVICES.filter((x) => set.has(x)) });
       }, svc)))));
-    parts.push(h('p', { class: 'tiny', style: { margin: '6px 4px' } }, 'Which networks each service carries lives in config/services.js.'));
+    parts.push(h('p', { class: 'tiny', style: { margin: '6px 4px' } }, st.services.length
+      ? 'Games on these services rank higher on Today, Top picks and Look Ahead. Which networks each service carries lives in config/services.js.'
+      : 'No services on: every game competes equally for the top spots, and Today\'s TV filter is off.'));
 
     // What my services cover (read-only): each core league and each optional league switched on.
     const covered = [...CORE_LEAGUES, ...OPTIONAL_LEAGUES.filter((l) => st.optionalLeagues.includes(l.key))];
@@ -123,6 +126,8 @@ export function settingsView(root) {
       row(h('div', { class: 'grow' }, h('div', null, 'Morning brief feed'), h('div', { class: 'sub' }, 'Published daily by a GitHub Action')),
         h('a', { class: 'btn', href: 'data/brief.json', target: '_blank', rel: 'noopener' }, 'brief.json'),
         h('a', { class: 'btn', href: 'data/brief.md', target: '_blank', rel: 'noopener' }, '.md')),
+      row(h('div', { class: 'grow' }, h('div', null, 'App version'), h('div', { class: 'sub' }, builtAt() ? `Published ${formatStamp(Date.parse(builtAt()))}` : 'Development build')),
+        h('button', { class: 'btn', type: 'button', onclick: openVersionSheet }, versionLabel())),
       row(h('div', { class: 'grow' }, 'Rating engine'), h('div', { class: 'muted' }, `v${ENGINE_VERSION}`)),
       row(h('div', { class: 'grow' }, h('div', null, 'Weather data by Open-Meteo.com'), h('div', { class: 'sub' }, 'Used for F1 rain chances (CC BY 4.0)')),
         h('a', { class: 'btn', href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Open-Meteo')),

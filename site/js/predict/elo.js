@@ -11,6 +11,11 @@ export function params(league) {
 
 /** Elo pool key: UCL and UEL share one pool (clubs move between them). */
 export const poolOf = (league) => CFG.elo[league]?.pool || league;
+/** The other leagues sharing a league's Elo pool (UCL, UEL and UECL share 'uefa'). */
+export const poolPartners = (league) => {
+  const pool = CFG.elo[league]?.pool;
+  return pool ? Object.keys(CFG.elo).filter((k) => k !== league && CFG.elo[k]?.pool === pool) : [];
+};
 
 /** Expected score for the home side. `neutral` removes home advantage. */
 export function expected(rHome, rAway, { hfa = 0, neutral = false } = {}) {

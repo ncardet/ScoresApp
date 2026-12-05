@@ -1,11 +1,14 @@
-// Look Ahead: the next 14 days of predictions, grouped by day and ordered by Watch Priority,
-// with league / favorites filters and a "Circle this one" list of flagged games further out.
+// Look Ahead: a month calendar (tap a day for its games), then the next 14 days of predictions,
+// grouped by day and ordered by Watch Priority, with league / favorites filters and a
+// "Circle this one" list of flagged games further out.
 // Data: data/predictions.json (nightly). Games 0-2 days out are re-predicted with the latest
 // odds from the scoreboard when that day is loaded.
 
-import { h, fill, sportIcon } from './dom.js';
+import { h, fill, sportIcon, icon } from './dom.js';
 import { badgeWithRange, sectionHeader, skeletonList, watchInfo, appHeader, teamMark } from './components.js';
-import { loadPredictions, getDay, loadDay } from '../app/store.js';
+import { loadPredictions, getDay, loadDay, displayRating } from '../app/store.js';
+import { bandOf } from '../rating/index.js';
+import { monthGrid, monthOf, addMonths, monthTitle, countByDay } from '../core/calendar.js';
 import { predict } from '../rating/index.js';
 import { LEAGUE_BY_KEY, LEAGUES } from '../core/leagues.js';
 import { todayKey, addDays, dayLabel, longDayLabel, formatTime } from '../core/time.js';
@@ -13,6 +16,12 @@ import { getSettings, favoriteFor, enabledLeagues } from '../core/settings.js';
 import { offSeasonLines } from '../core/offseason.js';
 
 const KEY = 'sideline.aheadFilter';
+const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+/** A Look Ahead entry for a scoreboard game (days outside data/predictions.json). */
+function entryFromGame(g) {
+  return { key: g.key, id: g.id, eventId: g.eventId, league: g.league, start: g.start, day: null, gpName: g.gpName, circuit: g.circuit, kind: g.sport === 'racing' && !g.isRace ? 'event' : undefined };
+}
 
 function entryGame(e) {
   const lg = LEAGUE_BY_KEY[e.league];
@@ -54,13 +63,19 @@ function aheadRow(e, game, rating) {
 export function aheadView(root) {
   let filter = (() => { try { return localStorage.getItem(KEY) || 'all'; } catch { return 'all'; } })();
   const chips = h('div', { class: 'chips', role: 'toolbar', 'aria-label': 'Filter' });
+  const cal = h('section', { class: 'card cal', 'aria-label': 'Calendar' });
+  const dayPanel = h('div', { class: 'cal-day' });
   const body = h('div');
+  let month = monthOf(todayKey());
+  let picked = null; // the day tapped on the calendar
   fill(root, h('div', { class: 'view' },
     appHeader({ title: 'Look ahead', meta: 'Next 14 days' }),
     h('div', { class: 'dayhead' }, h('div', { class: 'grow' },
       h('h2', { class: 'big' }, 'Coming up'),
       h('div', { class: 'sub' }, 'Ranked by what is worth watching'))),
     chips,
+    cal,
+    dayPanel,
     body));
   let alive = true;
   let data = null;
@@ -81,7 +96,8 @@ export function aheadView(root) {
       h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === 'all'), onclick: () => setFilter('all') }, 'All'),
       h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === 'fav'), onclick: () => setFilter('fav') }, '★ Favorites'),
       leagues.map((k) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === k), onclick: () => setFilter(k) }, sportIcon(LEAGUE_BY_KEY[k].sport), LEAGUE_BY_KEY[k].short)));
-    const favs = getSettings().favorites;
+    const st = getSettings();
+    const favs = st.favorites;
     const rows = [];
     for (const e of entries) {
       let game = entryGame(e);
@@ -94,7 +110,7 @@ export function aheadView(root) {
       if (filter === 'fav' && !favoriteFor(game)) continue;
       if (filter !== 'all' && filter !== 'fav' && e.league !== filter) continue;
       // Optional leagues are schedule-only here (no pre-game model).
-      const rating = LEAGUE_BY_KEY[e.league]?.optional ? null : predict(game, null, { ...(e.inputs || {}), favorites: favs });
+      const rating = LEAGUE_BY_KEY[e.league]?.optional ? null : predict(game, null, { ...(e.inputs || {}), favorites: favs, services: st.services });
       rows.push({ e, game, rating });
     }
     const byDay = new Map();
@@ -102,6 +118,7 @@ export function aheadView(root) {
       if (!byDay.has(r.e.day)) byDay.set(r.e.day, []);
       byDay.get(r.e.day).push(r);
     }
+    renderCalendar(rows, today, enabled, favs);
     const parts = [];
     for (const day of [...byDay.keys()].sort()) {
       const list = byDay.get(day).sort((a, b) => (b.rating?.pred?.priority ?? 0) - (a.rating?.pred?.priority ?? 0));
@@ -136,4 +153,93 @@ export function aheadView(root) {
     loadDay(d).then(() => { if (alive && data) render(); }).catch(() => {});
   }
   return () => { alive = false; };
+
+  /** Passes the league / favorites chip. */
+  function passes(game) {
+    if (filter === 'fav') return !!favoriteFor(game);
+    return filter === 'all' || game.league === filter;
+  }
+
+  /** Scoreboard rows for a day the store has loaded (outside the predictions window). */
+  function loadedRows(dayKey, enabled) {
+    const day = getDay(dayKey);
+    if (!day.loadedOnce) return null;
+    const out = [];
+    for (const g of day.games.values()) {
+      if (!enabled.has(g.league) || !passes(g)) continue;
+      out.push({ e: { ...entryFromGame(g), day: dayKey }, game: g, rating: displayRating(day, g.key) });
+    }
+    return out;
+  }
+
+  function renderCalendar(rows, today, enabled, favs) {
+    // Known games per day: the predictions window, plus any other day already loaded.
+    const known = new Map();
+    for (const r of rows) {
+      if (!known.has(r.e.day)) known.set(r.e.day, []);
+      known.get(r.e.day).push(r);
+    }
+    const weeksPre = monthGrid(month, today);
+    for (const wk of weeksPre) for (const c of wk) {
+      if (known.has(c.key)) continue;
+      const lr = loadedRows(c.key, enabled);
+      if (lr?.length) known.set(c.key, lr);
+    }
+    const counts = countByDay([...known.entries()].flatMap(([day, list]) => list.map((r) => ({ day, value: r.rating?.value ?? null }))));
+    const weeks = monthGrid(month, today, counts);
+    const cell = (c) => {
+      const label = `${longDayLabel(c.key)}: ${c.n ? `${c.n} game${c.n === 1 ? '' : 's'}` : 'no games known'}`;
+      return h('button', {
+        class: 'cal-cell', type: 'button', 'aria-label': label, 'aria-pressed': String(picked === c.key),
+        'data-out': c.inMonth ? null : 'true', 'data-today': c.isToday ? 'true' : null, 'data-past': c.past ? 'true' : null,
+        onclick: () => pick(c.key, today),
+      },
+      h('span', { class: 'cal-date' }, c.date),
+      c.n ? h('span', { class: 'cal-sub' },
+        h('span', { class: 'cal-n' }, c.n),
+        c.best != null ? h('span', { class: 'cal-dot', 'data-band': bandOf(c.best).key, title: `Best ${Math.round(c.best)}` }) : null) : null);
+    };
+    const minMonth = monthOf(addDays(today, -365));
+    const maxMonth = monthOf(addDays(today, 365));
+    fill(cal,
+      h('div', { class: 'cal-head' },
+        h('button', { class: 'round-btn', type: 'button', 'aria-label': 'Previous month', disabled: month <= minMonth, onclick: () => { month = addMonths(month, -1); render(); } }, icon('left')),
+        h('h3', { class: 'cal-title' }, monthTitle(month)),
+        h('button', { class: 'round-btn', type: 'button', 'aria-label': 'Next month', disabled: month >= maxMonth, onclick: () => { month = addMonths(month, 1); render(); } }, icon('right'))),
+      h('div', { class: 'cal-grid', role: 'grid' },
+        WEEKDAYS.map((d) => h('div', { class: 'cal-wd', 'aria-hidden': 'true' }, d)),
+        weeks.flat().map(cell)),
+      h('p', { class: 'cal-note tiny' }, 'Counts and dots (best predicted rating) cover the next 14 days. Tap any day to see its games.'));
+    renderDay(known, today, enabled, favs);
+  }
+
+  function pick(dayKey, today) {
+    if (dayKey < today) { location.hash = `#/day/${dayKey}`; return; } // past days: that day's results
+    picked = picked === dayKey ? null : dayKey;
+    if (monthOf(dayKey) !== month) month = monthOf(dayKey);
+    render();
+    if (picked) requestAnimationFrame(() => dayPanel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
+  }
+
+  function renderDay(known, today, enabled) {
+    if (!picked) { fill(dayPanel); return; }
+    const rel = dayLabel(picked, today);
+    const title = /^(Today|Tomorrow)$/.test(rel) ? `${rel} · ${longDayLabel(picked).replace(/^\w+, /, '')}` : longDayLabel(picked);
+    const list = known.get(picked);
+    if (!list) {
+      const day = getDay(picked);
+      if (!day.loadedOnce) {
+        fill(dayPanel, sectionHeader(title, 'loading'), skeletonList(3));
+        loadDay(picked).then(() => { if (alive) render(); }).catch(() => {
+          if (alive) fill(dayPanel, sectionHeader(title, ''), h('div', { class: 'empty' }, "Couldn't load this day. Check your connection."));
+        });
+        return;
+      }
+      fill(dayPanel, sectionHeader(title, 'no games'), h('div', { class: 'card empty-card muted' }, filter === 'all' ? 'Nothing scheduled in your leagues.' : 'Nothing for this filter.'));
+      return;
+    }
+    const sorted = [...list].sort((a, b) => (b.rating?.pred?.priority ?? b.rating?.value ?? 0) - (a.rating?.pred?.priority ?? a.rating?.value ?? 0));
+    fill(dayPanel, sectionHeader(title, `${sorted.length} game${sorted.length === 1 ? '' : 's'}`),
+      h('div', { class: 'card list' }, sorted.map((r) => aheadRow(r.e, r.game, r.rating))));
+  }
 }

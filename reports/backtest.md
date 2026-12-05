@@ -1,6 +1,6 @@
 # Pre-game prediction backtest
 
-Generated 2026-12-05T19:16Z by `scripts/backtest.mjs`. Walk-forward: every number below is out of sample. Each test season was predicted by a model trained only on earlier seasons, using information available before kickoff (Elo, standings and simulations rebuilt as of the game date; closing lines only in the 0-2 day tier).
+Generated 2026-12-05T23:43Z by `scripts/backtest.mjs`. Walk-forward: every number below is out of sample. Each test season was predicted by a model trained only on earlier seasons, using information available before kickoff (Elo, standings and simulations rebuilt as of the game date; closing lines only in the 0-2 day tier).
 
 Targets are the post-game excitement ratings from our own algorithm. Metrics:
 
@@ -26,8 +26,18 @@ Targets are the post-game excitement ratings from our own algorithm. Metrics:
 | WCBB | fitted | 0.59 | 0.58 | 57% | 49% | 0.89 | roughly ties spread-only |
 | EPL | fitted | 0.11 | 0.09 | 29% | 20% | 0.64 | roughly ties spread-only |
 | WSL | rules | 0.28 | 0.24 | 36% | 21% | 0.45 | clearly beats spread-only |
-| UCL | rules | 0.14 | 0.10 | 34% | 21% | 0.70 | clearly beats spread-only |
-| UEL | fitted | 0.09 | 0.07 | 21% | 21% | 0.60 | roughly ties spread-only |
+| UCL | rules | 0.17 | 0.12 | 32% | 18% | 0.70 | clearly beats spread-only |
+| UEL | fitted | 0.09 | 0.07 | 24% | 21% | 0.62 | roughly ties spread-only |
+| LALIGA | fitted | 0.22 | 0.19 | 30% | 28% | 0.77 | roughly ties spread-only |
+| SERIEA | fitted | 0.09 | 0.07 | 24% | 17% | 0.57 | clearly beats spread-only |
+| BUNDESLIGA | rules | 0.06 | 0.07 | 19% | 19% | 0.59 | roughly ties spread-only |
+| LIGUE1 | rules | -0.01 | -0.01 | 25% | 26% | 0.58 | roughly ties spread-only |
+| EREDIVISIE | rules | 0.11 | 0.14 | 29% | 19% | 0.62 | falls short of spread-only |
+| SPL | fitted | 0.21 | 0.25 | 37% | 37% | 0.61 | falls short of spread-only |
+| LIGAF | rules | 0.14 | 0.14 | 21% | 15% | 0.64 | roughly ties spread-only |
+| PREMIERELIGUE | rules | 0.37 | 0.35 | 32% | 43% | 0.48 | falls short of spread-only |
+| VROUWEN | rules | 0.13 | 0.22 | 39% | 30% | 0.74 | falls short of spread-only |
+| UECL | rules | 0.13 | 0.20 | 25% | 16% | 0.64 | falls short of spread-only |
 | MLS | rules | 0.08 | 0.10 | 28% | 17% | 0.59 | falls short of spread-only |
 | NWSL | rules | 0.15 | 0.12 | 31% | 23% | 0.56 | clearly beats spread-only |
 | F1 | rules | -0.06 | — | 33% | 31% | 0.46 | has no spread-only baseline (no lines or ratings to derive one) |
@@ -638,57 +648,57 @@ Seasons 2023, 2024, 2025 · 503 games backfilled · tested on 2024, 2025 (traine
 
 | Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
 |---|---|---|---|---|---|---|---|---|---|
-| 0-2 days | **Fitted ridge** | 378 | 0.16 | 0.09 | 29% | 59% | 0.66 | 0.043 | 14.6 |
-| 0-2 days | Rules (config) | 378 | 0.17 | 0.14 | 34% | 41% | 0.70 | — | 15.8 |
-| 0-2 days | Spread only | 378 | 0.13 | 0.10 | 21% | 35% | 0.58 | — | 14.7 |
-| 0-2 days | 538-style quality+importance | 378 | 0.02 | -0.00 | 32% | 29% | 0.47 | — | 15.2 |
+| 0-2 days | **Fitted ridge** | 378 | 0.15 | 0.12 | 29% | 59% | 0.66 | 0.043 | 14.6 |
+| 0-2 days | Rules (config) | 378 | 0.18 | 0.17 | 32% | 47% | 0.70 | — | 15.7 |
+| 0-2 days | Spread only | 378 | 0.12 | 0.12 | 18% | 29% | 0.57 | — | 14.8 |
+| 0-2 days | 538-style quality+importance | 378 | 0.03 | 0.10 | 25% | 12% | 0.38 | — | 15.2 |
 | 0-2 days | Constant base rate | 378 | — | — | 23% | 20% | 0.50 | — | 14.6 |
-| 0-2 days, closing line | **Fitted ridge** | 99 | 0.23 | 0.22 | 30% | 57% | 0.78 | 0.065 | 17.1 |
-| 0-2 days, closing line | Rules (config) | 99 | 0.25 | 0.31 | 20% | 57% | 0.75 | — | 18.4 |
-| 0-2 days, closing line | Spread only | 99 | 0.24 | 0.30 | 40% | 29% | 0.71 | — | 17.1 |
-| 3-7 days | **Fitted ridge** | 378 | 0.14 | 0.09 | 34% | 59% | 0.67 | 0.042 | 14.7 |
-| 3-7 days | Rules (config) | 378 | 0.12 | 0.09 | 34% | 47% | 0.64 | — | 15.9 |
-| 3-7 days | Spread only | 378 | 0.11 | 0.08 | 29% | 35% | 0.56 | — | 14.8 |
-| 3-7 days | 538-style quality+importance | 378 | 0.03 | 0.01 | 32% | 29% | 0.48 | — | 15.2 |
+| 0-2 days, closing line | **Fitted ridge** | 99 | 0.22 | 0.24 | 30% | 57% | 0.78 | 0.065 | 17.1 |
+| 0-2 days, closing line | Rules (config) | 99 | 0.24 | 0.31 | 18% | 57% | 0.76 | — | 18.3 |
+| 0-2 days, closing line | Spread only | 99 | 0.24 | 0.30 | 40% | 29% | 0.71 | — | 17.2 |
+| 3-7 days | **Fitted ridge** | 378 | 0.14 | 0.12 | 37% | 53% | 0.67 | 0.043 | 14.8 |
+| 3-7 days | Rules (config) | 378 | 0.11 | 0.13 | 32% | 41% | 0.63 | — | 15.9 |
+| 3-7 days | Spread only | 378 | 0.11 | 0.11 | 24% | 29% | 0.55 | — | 14.9 |
+| 3-7 days | 538-style quality+importance | 378 | 0.03 | 0.09 | 24% | 12% | 0.37 | — | 15.2 |
 | 3-7 days | Constant base rate | 378 | — | — | 23% | 20% | 0.50 | — | 14.6 |
-| 8-14 days | **Fitted ridge** | 378 | 0.15 | 0.09 | 37% | 53% | 0.69 | 0.042 | 14.7 |
-| 8-14 days | Rules (config) | 378 | 0.14 | 0.09 | 36% | 47% | 0.67 | — | 15.8 |
-| 8-14 days | Spread only | 378 | 0.12 | 0.08 | 24% | 41% | 0.57 | — | 14.8 |
-| 8-14 days | 538-style quality+importance | 378 | 0.03 | 0.02 | 29% | 29% | 0.48 | — | 15.2 |
+| 8-14 days | **Fitted ridge** | 378 | 0.15 | 0.13 | 37% | 47% | 0.67 | 0.042 | 14.7 |
+| 8-14 days | Rules (config) | 378 | 0.13 | 0.13 | 33% | 47% | 0.66 | — | 15.8 |
+| 8-14 days | Spread only | 378 | 0.11 | 0.10 | 24% | 29% | 0.57 | — | 14.9 |
+| 8-14 days | 538-style quality+importance | 378 | 0.03 | 0.07 | 23% | 12% | 0.37 | — | 15.2 |
 | 8-14 days | Constant base rate | 378 | — | — | 23% | 20% | 0.50 | — | 14.6 |
 
-**Verdict (0-2 days, rules model):** clearly beats spread-only on within-day correlation (0.14 vs 0.10) and top-decile precision (34% vs 21%). Closing line available for 26% of test games.
+**Verdict (0-2 days, rules model):** clearly beats spread-only on within-day correlation (0.17 vs 0.12) and top-decile precision (32% vs 18%). Closing line available for 26% of test games.
 
 P(Great) calibration (0-2 days, fitted):
 
 | Predicted | n | Mean predicted | Observed |
 |---|---|---|---|
-| 0-5% | 361 | 1% | 4% |
-| 5-10% | 14 | 6% | 14% |
+| 0-5% | 360 | 1% | 4% |
+| 5-10% | 15 | 7% | 13% |
 | 10-15% | 3 | 12% | 33% |
 | 15-20% | 0 | — | — |
 | 20-30% | 0 | — | — |
 | 30-100% | 0 | — | — |
 
-Model in use: **rules**. Base rate regular 48.3 (median rating 51.1), playoff 53.3 (median 56.6); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.29.
+Model in use: **rules**. Base rate regular 48.4 (median rating 51.1), playoff 53.4 (median 56.6); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.28.
 
 <details><summary>Fitted coefficients (points per unit)</summary>
 
 | Feature | Coef |
 |---|---|
-| closeness | 0.094 |
-| quality | 0.296 |
+| closeness | 0.091 |
+| quality | 0.297 |
 | importance | -0.092 |
-| stakes | 0.105 |
-| style | 0.212 |
+| stakes | 0.103 |
+| style | 0.213 |
 | narrative | 0 |
 | availability | 0 |
 | matchup | 0 |
 | weather | 0 |
-| total | -0.062 |
-| closeAbs | -5.527 |
-| closeAbs2 | -21.08 |
-| intercept | 53.03 |
+| total | -0.063 |
+| closeAbs | -5.294 |
+| closeAbs2 | -21.161 |
+| intercept | 53 |
 
 </details>
 
@@ -698,57 +708,657 @@ Seasons 2023, 2024, 2025 · 519 games backfilled · tested on 2024, 2025 (traine
 
 | Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
 |---|---|---|---|---|---|---|---|---|---|
-| 0-2 days | **Fitted ridge** | 378 | 0.11 | 0.09 | 21% | 15% | 0.60 | 0.034 | 13.5 |
-| 0-2 days | Rules (config) | 378 | 0.04 | 0.06 | 18% | 23% | 0.55 | — | 15.4 |
-| 0-2 days | Spread only | 378 | 0.11 | 0.07 | 21% | 8% | 0.63 | — | 13.5 |
-| 0-2 days | 538-style quality+importance | 378 | -0.10 | -0.06 | 22% | 38% | 0.41 | — | 13.6 |
+| 0-2 days | **Fitted ridge** | 378 | 0.11 | 0.09 | 24% | 15% | 0.62 | 0.034 | 13.5 |
+| 0-2 days | Rules (config) | 378 | 0.05 | 0.08 | 18% | 23% | 0.58 | — | 15.4 |
+| 0-2 days | Spread only | 378 | 0.11 | 0.07 | 21% | 15% | 0.64 | — | 13.5 |
+| 0-2 days | 538-style quality+importance | 378 | -0.08 | 0.08 | 21% | 31% | 0.39 | — | 13.6 |
 | 0-2 days | Constant base rate | 378 | — | — | 22% | 20% | 0.50 | — | 13.5 |
-| 0-2 days, closing line | **Fitted ridge** | 99 | 0.23 | 0.16 | 20% | 25% | 0.73 | 0.039 | 16.6 |
-| 0-2 days, closing line | Rules (config) | 99 | 0.05 | 0.08 | 20% | 0% | 0.61 | — | 18.9 |
+| 0-2 days, closing line | **Fitted ridge** | 99 | 0.23 | 0.14 | 20% | 25% | 0.70 | 0.039 | 16.6 |
+| 0-2 days, closing line | Rules (config) | 99 | 0.05 | 0.08 | 18% | 0% | 0.60 | — | 18.9 |
 | 0-2 days, closing line | Spread only | 99 | 0.24 | 0.11 | 30% | 25% | 0.75 | — | 16.6 |
-| 3-7 days | **Fitted ridge** | 378 | 0.07 | 0.07 | 26% | 31% | 0.56 | 0.034 | 13.6 |
-| 3-7 days | Rules (config) | 378 | 0.01 | 0.04 | 20% | 38% | 0.53 | — | 15.6 |
-| 3-7 days | Spread only | 378 | 0.07 | 0.05 | 29% | 15% | 0.57 | — | 13.5 |
-| 3-7 days | 538-style quality+importance | 378 | -0.10 | -0.05 | 20% | 31% | 0.41 | — | 13.6 |
+| 3-7 days | **Fitted ridge** | 378 | 0.08 | 0.08 | 26% | 15% | 0.59 | 0.034 | 13.6 |
+| 3-7 days | Rules (config) | 378 | 0.03 | 0.07 | 20% | 38% | 0.57 | — | 15.6 |
+| 3-7 days | Spread only | 378 | 0.07 | 0.05 | 21% | 15% | 0.58 | — | 13.6 |
+| 3-7 days | 538-style quality+importance | 378 | -0.08 | 0.06 | 21% | 23% | 0.38 | — | 13.6 |
 | 3-7 days | Constant base rate | 378 | — | — | 22% | 20% | 0.50 | — | 13.5 |
-| 8-14 days | **Fitted ridge** | 378 | 0.09 | 0.09 | 26% | 23% | 0.64 | 0.034 | 13.6 |
-| 8-14 days | Rules (config) | 378 | 0.02 | 0.03 | 23% | 38% | 0.57 | — | 15.5 |
-| 8-14 days | Spread only | 378 | 0.09 | 0.08 | 29% | 15% | 0.64 | — | 13.6 |
-| 8-14 days | 538-style quality+importance | 378 | -0.09 | -0.03 | 23% | 38% | 0.42 | — | 13.6 |
+| 8-14 days | **Fitted ridge** | 378 | 0.08 | 0.09 | 26% | 15% | 0.64 | 0.034 | 13.6 |
+| 8-14 days | Rules (config) | 378 | 0.03 | 0.04 | 26% | 31% | 0.60 | — | 15.6 |
+| 8-14 days | Spread only | 378 | 0.08 | 0.07 | 24% | 15% | 0.64 | — | 13.6 |
+| 8-14 days | 538-style quality+importance | 378 | -0.08 | 0.07 | 18% | 31% | 0.38 | — | 13.6 |
 | 8-14 days | Constant base rate | 378 | — | — | 22% | 20% | 0.50 | — | 13.5 |
 
-**Verdict (0-2 days, fitted model):** roughly ties spread-only on within-day correlation (0.09 vs 0.07) and top-decile precision (21% vs 21%). Closing line available for 26% of test games.
+**Verdict (0-2 days, fitted model):** roughly ties spread-only on within-day correlation (0.09 vs 0.07) and top-decile precision (24% vs 21%). Closing line available for 26% of test games.
 
 P(Great) calibration (0-2 days, fitted):
 
 | Predicted | n | Mean predicted | Observed |
 |---|---|---|---|
-| 0-5% | 183 | 4% | 3% |
-| 5-10% | 182 | 6% | 4% |
-| 10-15% | 8 | 12% | 0% |
-| 15-20% | 3 | 17% | 0% |
-| 20-30% | 2 | 21% | 0% |
+| 0-5% | 193 | 4% | 3% |
+| 5-10% | 180 | 6% | 4% |
+| 10-15% | 4 | 12% | 0% |
+| 15-20% | 1 | 15% | 0% |
+| 20-30% | 0 | — | — |
 | 30-100% | 0 | — | — |
 
-Model in use: **fitted**. Base rate regular 49.3 (median rating 51.2), playoff 52.5 (median 55.1); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.07.
+Model in use: **fitted**. Base rate regular 49.3 (median rating 51.2), playoff 52.5 (median 55.1); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.12.
 
 <details><summary>Fitted coefficients (points per unit)</summary>
 
 | Feature | Coef |
 |---|---|
-| closeness | 0.082 |
-| quality | 0.054 |
-| importance | -0.039 |
-| stakes | -0.062 |
-| style | 0.091 |
+| closeness | 0.102 |
+| quality | 0.102 |
+| importance | -0.041 |
+| stakes | -0.065 |
+| style | 0.09 |
 | narrative | 0 |
 | availability | 0 |
 | matchup | 0 |
 | weather | 0 |
-| total | -0.472 |
-| closeAbs | -6.152 |
-| closeAbs2 | -25.938 |
-| intercept | 53.12 |
+| total | -0.477 |
+| closeAbs | -5.615 |
+| closeAbs2 | -23.398 |
+| intercept | 52.95 |
+
+</details>
+
+## LALIGA
+
+Seasons 2023, 2024, 2025 · 1140 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 760 | 0.23 | 0.22 | 30% | 33% | 0.77 | 0.027 | 13.8 |
+| 0-2 days | Rules (config) | 760 | 0.20 | 0.18 | 30% | 48% | 0.77 | — | 13.8 |
+| 0-2 days | Spread only | 760 | 0.23 | 0.19 | 28% | 43% | 0.76 | — | 13.8 |
+| 0-2 days | 538-style quality+importance | 760 | 0.02 | -0.02 | 22% | 52% | 0.57 | — | 13.9 |
+| 0-2 days | Constant base rate | 760 | — | — | 23% | 20% | 0.50 | — | 13.9 |
+| 0-2 days, closing line | **Fitted ridge** | 241 | 0.38 | 0.39 | 44% | 44% | 0.88 | 0.036 | 14.9 |
+| 0-2 days, closing line | Rules (config) | 241 | 0.30 | 0.28 | 35% | 33% | 0.83 | — | 14.7 |
+| 0-2 days, closing line | Spread only | 241 | 0.35 | 0.40 | 28% | 44% | 0.87 | — | 14.9 |
+| 3-7 days | **Fitted ridge** | 760 | 0.21 | 0.20 | 28% | 29% | 0.74 | 0.027 | 13.8 |
+| 3-7 days | Rules (config) | 760 | 0.20 | 0.17 | 25% | 38% | 0.73 | — | 13.7 |
+| 3-7 days | Spread only | 760 | 0.21 | 0.18 | 28% | 38% | 0.75 | — | 13.8 |
+| 3-7 days | 538-style quality+importance | 760 | 0.02 | -0.04 | 23% | 43% | 0.55 | — | 13.9 |
+| 3-7 days | Constant base rate | 760 | — | — | 23% | 20% | 0.50 | — | 13.9 |
+| 8-14 days | **Fitted ridge** | 760 | 0.20 | 0.19 | 24% | 19% | 0.76 | 0.027 | 13.8 |
+| 8-14 days | Rules (config) | 760 | 0.19 | 0.20 | 33% | 33% | 0.72 | — | 13.8 |
+| 8-14 days | Spread only | 760 | 0.21 | 0.18 | 25% | 33% | 0.77 | — | 13.8 |
+| 8-14 days | 538-style quality+importance | 760 | -0.00 | -0.05 | 24% | 48% | 0.53 | — | 13.9 |
+| 8-14 days | Constant base rate | 760 | — | — | 23% | 20% | 0.50 | — | 13.9 |
+
+**Verdict (0-2 days, fitted model):** roughly ties spread-only on within-day correlation (0.22 vs 0.19) and top-decile precision (30% vs 28%). Closing line available for 32% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 752 | 3% | 3% |
+| 5-10% | 7 | 8% | 0% |
+| 10-15% | 1 | 10% | 100% |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **fitted**. Base rate regular 50.4 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.40.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.084 |
+| quality | -0.104 |
+| importance | 0.077 |
+| stakes | 0 |
+| style | -0.208 |
+| narrative | 0.002 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.55 |
+| closeAbs | -5.246 |
+| closeAbs2 | -15.724 |
+| intercept | 53.24 |
+
+</details>
+
+## SERIEA
+
+Seasons 2023, 2024, 2025 · 1140 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 760 | 0.14 | 0.09 | 24% | 19% | 0.57 | 0.027 | 13.8 |
+| 0-2 days | Rules (config) | 760 | 0.11 | 0.00 | 24% | 29% | 0.57 | — | 14.1 |
+| 0-2 days | Spread only | 760 | 0.14 | 0.07 | 17% | 19% | 0.53 | — | 13.8 |
+| 0-2 days | 538-style quality+importance | 760 | -0.06 | 0.07 | 18% | 24% | 0.44 | — | 13.9 |
+| 0-2 days | Constant base rate | 760 | — | — | 22% | 20% | 0.50 | — | 13.9 |
+| 0-2 days, closing line | **Fitted ridge** | 237 | 0.21 | 0.16 | 25% | 33% | 0.68 | 0.025 | 16.0 |
+| 0-2 days, closing line | Rules (config) | 237 | 0.13 | 0.08 | 28% | 33% | 0.61 | — | 15.8 |
+| 0-2 days, closing line | Spread only | 237 | 0.25 | 0.14 | 21% | 33% | 0.67 | — | 16.0 |
+| 3-7 days | **Fitted ridge** | 760 | 0.11 | 0.06 | 20% | 10% | 0.58 | 0.027 | 13.8 |
+| 3-7 days | Rules (config) | 760 | 0.09 | 0.01 | 24% | 29% | 0.56 | — | 14.2 |
+| 3-7 days | Spread only | 760 | 0.11 | 0.04 | 13% | 10% | 0.54 | — | 13.8 |
+| 3-7 days | 538-style quality+importance | 760 | -0.06 | 0.05 | 19% | 19% | 0.41 | — | 13.9 |
+| 3-7 days | Constant base rate | 760 | — | — | 22% | 20% | 0.50 | — | 13.9 |
+| 8-14 days | **Fitted ridge** | 760 | 0.11 | 0.03 | 20% | 14% | 0.58 | 0.027 | 13.8 |
+| 8-14 days | Rules (config) | 760 | 0.10 | 0.05 | 23% | 19% | 0.53 | — | 14.1 |
+| 8-14 days | Spread only | 760 | 0.11 | 0.03 | 18% | 5% | 0.54 | — | 13.8 |
+| 8-14 days | 538-style quality+importance | 760 | -0.06 | 0.01 | 18% | 19% | 0.42 | — | 13.9 |
+| 8-14 days | Constant base rate | 760 | — | — | 22% | 20% | 0.50 | — | 13.9 |
+
+**Verdict (0-2 days, fitted model):** clearly beats spread-only on within-day correlation (0.09 vs 0.07) and top-decile precision (24% vs 17%). Closing line available for 31% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 697 | 3% | 3% |
+| 5-10% | 56 | 6% | 0% |
+| 10-15% | 7 | 13% | 29% |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **fitted**. Base rate regular 50.9 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.23.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.065 |
+| quality | 0.008 |
+| importance | -0.008 |
+| stakes | 0 |
+| style | -0.087 |
+| narrative | 0.337 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.116 |
+| closeAbs | -2.812 |
+| closeAbs2 | -8.777 |
+| intercept | 52.8 |
+
+</details>
+
+## BUNDESLIGA
+
+Seasons 2023, 2024, 2025 · 918 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 612 | 0.07 | 0.04 | 29% | 11% | 0.58 | 0.030 | 14.3 |
+| 0-2 days | Rules (config) | 612 | 0.04 | 0.06 | 19% | 32% | 0.59 | — | 15.1 |
+| 0-2 days | Spread only | 612 | 0.06 | 0.07 | 19% | 11% | 0.55 | — | 14.3 |
+| 0-2 days | 538-style quality+importance | 612 | -0.01 | -0.02 | 23% | 16% | 0.43 | — | 14.3 |
+| 0-2 days | Constant base rate | 612 | — | — | 24% | 20% | 0.50 | — | 14.3 |
+| 0-2 days, closing line | **Fitted ridge** | 189 | 0.15 | 0.07 | 37% | 17% | 0.69 | 0.031 | 15.5 |
+| 0-2 days, closing line | Rules (config) | 189 | 0.07 | 0.11 | 21% | 33% | 0.65 | — | 16.3 |
+| 0-2 days, closing line | Spread only | 189 | 0.13 | 0.04 | 26% | 17% | 0.64 | — | 15.6 |
+| 3-7 days | **Fitted ridge** | 612 | 0.07 | 0.01 | 31% | 21% | 0.58 | 0.030 | 14.3 |
+| 3-7 days | Rules (config) | 612 | 0.06 | 0.03 | 21% | 42% | 0.61 | — | 14.9 |
+| 3-7 days | Spread only | 612 | 0.06 | 0.05 | 19% | 16% | 0.56 | — | 14.3 |
+| 3-7 days | 538-style quality+importance | 612 | -0.00 | 0.02 | 24% | 26% | 0.43 | — | 14.3 |
+| 3-7 days | Constant base rate | 612 | — | — | 24% | 20% | 0.50 | — | 14.3 |
+| 8-14 days | **Fitted ridge** | 612 | 0.07 | 0.05 | 29% | 21% | 0.58 | 0.030 | 14.3 |
+| 8-14 days | Rules (config) | 612 | 0.06 | 0.08 | 26% | 42% | 0.62 | — | 14.9 |
+| 8-14 days | Spread only | 612 | 0.06 | 0.08 | 23% | 16% | 0.55 | — | 14.3 |
+| 8-14 days | 538-style quality+importance | 612 | -0.01 | 0.03 | 21% | 21% | 0.43 | — | 14.3 |
+| 8-14 days | Constant base rate | 612 | — | — | 24% | 20% | 0.50 | — | 14.3 |
+
+**Verdict (0-2 days, rules model):** roughly ties spread-only on within-day correlation (0.06 vs 0.07) and top-decile precision (19% vs 19%). Closing line available for 31% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 610 | 3% | 3% |
+| 5-10% | 2 | 6% | 0% |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 51.1 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.22.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.056 |
+| quality | 0.068 |
+| importance | -0.043 |
+| stakes | 0 |
+| style | -0.024 |
+| narrative | 0.378 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.137 |
+| closeAbs | -3.422 |
+| closeAbs2 | -10.275 |
+| intercept | 52.94 |
+
+</details>
+
+## LIGUE1
+
+Seasons 2023, 2024, 2025 · 917 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 611 | 0.03 | -0.01 | 18% | 6% | 0.47 | 0.026 | 14.4 |
+| 0-2 days | Rules (config) | 611 | 0.04 | -0.01 | 25% | 31% | 0.58 | — | 15.0 |
+| 0-2 days | Spread only | 611 | 0.02 | -0.01 | 26% | 19% | 0.50 | — | 14.4 |
+| 0-2 days | 538-style quality+importance | 611 | -0.06 | -0.00 | 29% | 13% | 0.34 | — | 14.4 |
+| 0-2 days | Constant base rate | 611 | — | — | 23% | 20% | 0.50 | — | 14.4 |
+| 0-2 days, closing line | **Fitted ridge** | 170 | 0.06 | 0.06 | 6% | 14% | 0.52 | 0.040 | 15.9 |
+| 0-2 days, closing line | Rules (config) | 170 | -0.05 | -0.00 | 18% | 0% | 0.48 | — | 17.0 |
+| 0-2 days, closing line | Spread only | 170 | 0.09 | 0.08 | 6% | 0% | 0.62 | — | 15.9 |
+| 3-7 days | **Fitted ridge** | 611 | 0.02 | 0.01 | 19% | 13% | 0.48 | 0.026 | 14.4 |
+| 3-7 days | Rules (config) | 611 | 0.00 | -0.03 | 22% | 25% | 0.55 | — | 15.1 |
+| 3-7 days | Spread only | 611 | 0.01 | 0.00 | 23% | 38% | 0.50 | — | 14.4 |
+| 3-7 days | 538-style quality+importance | 611 | -0.07 | 0.02 | 25% | 31% | 0.35 | — | 14.4 |
+| 3-7 days | Constant base rate | 611 | — | — | 23% | 20% | 0.50 | — | 14.4 |
+| 8-14 days | **Fitted ridge** | 611 | 0.03 | -0.03 | 16% | 25% | 0.50 | 0.026 | 14.3 |
+| 8-14 days | Rules (config) | 611 | 0.01 | -0.00 | 25% | 25% | 0.58 | — | 15.1 |
+| 8-14 days | Spread only | 611 | 0.01 | -0.01 | 23% | 38% | 0.50 | — | 14.4 |
+| 8-14 days | 538-style quality+importance | 611 | -0.06 | -0.01 | 27% | 25% | 0.37 | — | 14.4 |
+| 8-14 days | Constant base rate | 611 | — | — | 23% | 20% | 0.50 | — | 14.4 |
+
+**Verdict (0-2 days, rules model):** roughly ties spread-only on within-day correlation (-0.01 vs -0.01) and top-decile precision (25% vs 26%). Closing line available for 28% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 611 | 3% | 3% |
+| 5-10% | 0 | — | — |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 51.1 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.07.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.03 |
+| quality | 0.036 |
+| importance | -0.031 |
+| stakes | 0 |
+| style | -0.192 |
+| narrative | -1.152 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.841 |
+| closeAbs | -1.996 |
+| closeAbs2 | -8.382 |
+| intercept | 52.69 |
+
+</details>
+
+## EREDIVISIE
+
+Seasons 2023, 2024, 2025 · 927 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 9 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 618 | 0.12 | 0.11 | 19% | 33% | 0.64 | 0.033 | 14.0 |
+| 0-2 days | Rules (config) | 618 | 0.13 | 0.11 | 29% | 24% | 0.62 | — | 14.2 |
+| 0-2 days | Spread only | 618 | 0.15 | 0.14 | 19% | 33% | 0.68 | — | 14.0 |
+| 0-2 days | 538-style quality+importance | 618 | -0.00 | 0.03 | 20% | 19% | 0.53 | — | 14.2 |
+| 0-2 days | Constant base rate | 618 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+| 0-2 days, closing line | **Fitted ridge** | 169 | 0.16 | 0.15 | 24% | 43% | 0.70 | 0.039 | 15.5 |
+| 0-2 days, closing line | Rules (config) | 169 | 0.13 | 0.07 | 29% | 43% | 0.66 | — | 15.1 |
+| 0-2 days, closing line | Spread only | 169 | 0.21 | 0.15 | 41% | 43% | 0.78 | — | 15.5 |
+| 3-7 days | **Fitted ridge** | 618 | 0.13 | 0.12 | 18% | 33% | 0.66 | 0.033 | 13.9 |
+| 3-7 days | Rules (config) | 618 | 0.14 | 0.11 | 29% | 38% | 0.67 | — | 14.2 |
+| 3-7 days | Spread only | 618 | 0.15 | 0.16 | 19% | 29% | 0.69 | — | 14.0 |
+| 3-7 days | 538-style quality+importance | 618 | 0.01 | 0.05 | 24% | 19% | 0.53 | — | 14.2 |
+| 3-7 days | Constant base rate | 618 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+| 8-14 days | **Fitted ridge** | 618 | 0.12 | 0.13 | 16% | 29% | 0.65 | 0.033 | 14.0 |
+| 8-14 days | Rules (config) | 618 | 0.13 | 0.09 | 29% | 33% | 0.64 | — | 14.2 |
+| 8-14 days | Spread only | 618 | 0.14 | 0.16 | 23% | 29% | 0.69 | — | 14.0 |
+| 8-14 days | 538-style quality+importance | 618 | -0.00 | 0.02 | 21% | 14% | 0.52 | — | 14.2 |
+| 8-14 days | Constant base rate | 618 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+
+**Verdict (0-2 days, rules model):** falls short of spread-only on within-day correlation (0.11 vs 0.14) and top-decile precision (29% vs 19%). Closing line available for 27% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 610 | 2% | 3% |
+| 5-10% | 5 | 8% | 0% |
+| 10-15% | 2 | 12% | 50% |
+| 15-20% | 1 | 17% | 0% |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 51.6 (median rating 51.9); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.28.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.059 |
+| quality | 0.123 |
+| importance | -0.015 |
+| stakes | 0.414 |
+| style | -0.224 |
+| narrative | 0.141 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.299 |
+| closeAbs | -4.663 |
+| closeAbs2 | -12.824 |
+| intercept | 53.34 |
+
+</details>
+
+## SPL
+
+Seasons 2023, 2024, 2025 · 508 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 456 | 0.21 | 0.21 | 37% | 21% | 0.61 | 0.030 | 13.8 |
+| 0-2 days | Rules (config) | 456 | 0.19 | 0.12 | 33% | 29% | 0.59 | — | 14.0 |
+| 0-2 days | Spread only | 456 | 0.22 | 0.25 | 37% | 14% | 0.60 | — | 13.8 |
+| 0-2 days | 538-style quality+importance | 456 | 0.00 | 0.05 | 22% | 36% | 0.50 | — | 14.2 |
+| 0-2 days | Constant base rate | 456 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+| 0-2 days, closing line | **Fitted ridge** | 133 | 0.28 | 0.33 | 50% | 33% | 0.68 | 0.022 | 14.2 |
+| 0-2 days, closing line | Rules (config) | 133 | 0.20 | 0.08 | 36% | 33% | 0.55 | — | 14.6 |
+| 0-2 days, closing line | Spread only | 133 | 0.28 | 0.33 | 57% | 0% | 0.75 | — | 14.2 |
+| 3-7 days | **Fitted ridge** | 456 | 0.22 | 0.24 | 35% | 14% | 0.61 | 0.030 | 13.8 |
+| 3-7 days | Rules (config) | 456 | 0.22 | 0.19 | 33% | 29% | 0.61 | — | 13.9 |
+| 3-7 days | Spread only | 456 | 0.23 | 0.24 | 28% | 14% | 0.61 | — | 13.8 |
+| 3-7 days | 538-style quality+importance | 456 | -0.00 | 0.00 | 24% | 36% | 0.51 | — | 14.2 |
+| 3-7 days | Constant base rate | 456 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+| 8-14 days | **Fitted ridge** | 456 | 0.22 | 0.24 | 30% | 14% | 0.59 | 0.030 | 13.8 |
+| 8-14 days | Rules (config) | 456 | 0.22 | 0.20 | 30% | 21% | 0.60 | — | 13.9 |
+| 8-14 days | Spread only | 456 | 0.23 | 0.26 | 30% | 14% | 0.60 | — | 13.8 |
+| 8-14 days | 538-style quality+importance | 456 | 0.01 | -0.02 | 22% | 36% | 0.49 | — | 14.2 |
+| 8-14 days | Constant base rate | 456 | — | — | 23% | 20% | 0.50 | — | 14.1 |
+
+**Verdict (0-2 days, fitted model):** falls short of spread-only on within-day correlation (0.21 vs 0.25) and top-decile precision (37% vs 37%). Closing line available for 29% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 456 | 2% | 3% |
+| 5-10% | 0 | — | — |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **fitted**. Base rate regular 50.5 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.43.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.11 |
+| quality | -0.016 |
+| importance | 0.023 |
+| stakes | 0 |
+| style | -0.06 |
+| narrative | -0.085 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.154 |
+| closeAbs | -6.456 |
+| closeAbs2 | -19.281 |
+| intercept | 53.68 |
+
+</details>
+
+## LIGAF
+
+Seasons 2023, 2024, 2025 · 718 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 480 | 0.25 | 0.10 | 15% | 33% | 0.76 | 0.025 | 13.4 |
+| 0-2 days | Rules (config) | 480 | 0.16 | 0.14 | 21% | 17% | 0.64 | — | 13.6 |
+| 0-2 days | Spread only | 480 | 0.24 | 0.14 | 15% | 33% | 0.77 | — | 13.5 |
+| 0-2 days | 538-style quality+importance | 480 | 0.04 | -0.09 | 25% | 33% | 0.58 | — | 13.8 |
+| 0-2 days | Constant base rate | 480 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+| 0-2 days, closing line | **Fitted ridge** | 105 | 0.34 | 0.21 | 9% | 50% | 0.76 | 0.019 | 15.5 |
+| 0-2 days, closing line | Rules (config) | 105 | 0.23 | 0.26 | 9% | 0% | 0.69 | — | 14.8 |
+| 0-2 days, closing line | Spread only | 105 | 0.40 | 0.28 | 27% | 50% | 0.89 | — | 15.5 |
+| 3-7 days | **Fitted ridge** | 480 | 0.24 | 0.08 | 13% | 25% | 0.75 | 0.025 | 13.5 |
+| 3-7 days | Rules (config) | 480 | 0.15 | 0.14 | 22% | 17% | 0.65 | — | 13.8 |
+| 3-7 days | Spread only | 480 | 0.22 | 0.12 | 6% | 25% | 0.73 | — | 13.5 |
+| 3-7 days | 538-style quality+importance | 480 | 0.06 | -0.05 | 23% | 33% | 0.56 | — | 13.8 |
+| 3-7 days | Constant base rate | 480 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+| 8-14 days | **Fitted ridge** | 480 | 0.25 | 0.11 | 15% | 25% | 0.75 | 0.025 | 13.4 |
+| 8-14 days | Rules (config) | 480 | 0.19 | 0.13 | 22% | 17% | 0.65 | — | 13.5 |
+| 8-14 days | Spread only | 480 | 0.22 | 0.14 | 8% | 25% | 0.73 | — | 13.5 |
+| 8-14 days | 538-style quality+importance | 480 | 0.04 | -0.06 | 22% | 25% | 0.59 | — | 13.8 |
+| 8-14 days | Constant base rate | 480 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+
+**Verdict (0-2 days, rules model):** roughly ties spread-only on within-day correlation (0.14 vs 0.14) and top-decile precision (21% vs 15%). Closing line available for 22% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 340 | 2% | 2% |
+| 5-10% | 139 | 6% | 4% |
+| 10-15% | 1 | 10% | 0% |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 51.7 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.43.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.089 |
+| quality | -0.142 |
+| importance | 0.03 |
+| stakes | 0 |
+| style | -0.666 |
+| narrative | 0 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -1.054 |
+| closeAbs | -5.975 |
+| closeAbs2 | -17.15 |
+| intercept | 54.26 |
+
+</details>
+
+## PREMIERELIGUE
+
+Seasons 2023, 2024, 2025 · 406 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 10 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 270 | 0.30 | 0.29 | 29% | 20% | 0.54 | 0.019 | 13.0 |
+| 0-2 days | Rules (config) | 270 | 0.29 | 0.37 | 32% | 0% | 0.48 | — | 13.0 |
+| 0-2 days | Spread only | 270 | 0.32 | 0.35 | 43% | 20% | 0.57 | — | 12.9 |
+| 0-2 days | 538-style quality+importance | 270 | -0.09 | -0.06 | 26% | 40% | 0.40 | — | 13.9 |
+| 0-2 days | Constant base rate | 270 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+| 0-2 days, closing line | **Fitted ridge** | 53 | 0.46 | 0.38 | 67% | — | — | 0.001 | 12.7 |
+| 0-2 days, closing line | Rules (config) | 53 | 0.28 | 0.38 | 50% | — | — | — | 13.2 |
+| 0-2 days, closing line | Spread only | 53 | 0.50 | 0.37 | 67% | — | — | — | 12.7 |
+| 3-7 days | **Fitted ridge** | 270 | 0.27 | 0.23 | 32% | 20% | 0.53 | 0.019 | 13.1 |
+| 3-7 days | Rules (config) | 270 | 0.26 | 0.28 | 24% | 0% | 0.59 | — | 13.2 |
+| 3-7 days | Spread only | 270 | 0.28 | 0.27 | 32% | 20% | 0.55 | — | 13.1 |
+| 3-7 days | 538-style quality+importance | 270 | -0.10 | -0.06 | 29% | 20% | 0.34 | — | 13.9 |
+| 3-7 days | Constant base rate | 270 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+| 8-14 days | **Fitted ridge** | 270 | 0.26 | 0.24 | 29% | 20% | 0.57 | 0.019 | 13.1 |
+| 8-14 days | Rules (config) | 270 | 0.27 | 0.31 | 20% | 0% | 0.60 | — | 13.2 |
+| 8-14 days | Spread only | 270 | 0.27 | 0.27 | 29% | 20% | 0.57 | — | 13.1 |
+| 8-14 days | 538-style quality+importance | 270 | -0.10 | -0.09 | 29% | 20% | 0.39 | — | 13.9 |
+| 8-14 days | Constant base rate | 270 | — | — | 21% | 20% | 0.50 | — | 13.7 |
+
+**Verdict (0-2 days, rules model):** falls short of spread-only on within-day correlation (0.37 vs 0.35) and top-decile precision (32% vs 43%). Closing line available for 20% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 205 | 3% | 2% |
+| 5-10% | 65 | 7% | 2% |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 51.0 (median rating 52.2); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.45.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.117 |
+| quality | -0.181 |
+| importance | -0.014 |
+| stakes | 0.163 |
+| style | -0.187 |
+| narrative | 0 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.386 |
+| closeAbs | -8.063 |
+| closeAbs2 | -20.753 |
+| intercept | 55.13 |
+
+</details>
+
+## VROUWEN
+
+Seasons 2023, 2024, 2025 · 392 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 0 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 260 | 0.29 | 0.19 | 26% | 17% | 0.71 | 0.023 | 14.1 |
+| 0-2 days | Rules (config) | 260 | 0.19 | 0.13 | 39% | 33% | 0.74 | — | 14.2 |
+| 0-2 days | Spread only | 260 | 0.30 | 0.22 | 30% | 17% | 0.72 | — | 14.1 |
+| 0-2 days | 538-style quality+importance | 260 | 0.03 | 0.05 | 26% | 17% | 0.48 | — | 14.5 |
+| 0-2 days | Constant base rate | 260 | — | — | 24% | 20% | 0.50 | — | 14.5 |
+| 0-2 days, closing line | **Fitted ridge** | 71 | 0.28 | 0.15 | 25% | 0% | 0.78 | 0.027 | 16.2 |
+| 0-2 days, closing line | Rules (config) | 71 | 0.04 | 0.17 | 63% | 50% | 0.53 | — | 16.6 |
+| 0-2 days, closing line | Spread only | 71 | 0.26 | 0.20 | 25% | 0% | 0.75 | — | 16.3 |
+| 3-7 days | **Fitted ridge** | 260 | 0.32 | 0.26 | 33% | 33% | 0.77 | 0.023 | 14.1 |
+| 3-7 days | Rules (config) | 260 | 0.23 | 0.20 | 43% | 33% | 0.82 | — | 14.2 |
+| 3-7 days | Spread only | 260 | 0.33 | 0.28 | 37% | 17% | 0.79 | — | 14.1 |
+| 3-7 days | 538-style quality+importance | 260 | 0.04 | -0.01 | 27% | 17% | 0.48 | — | 14.5 |
+| 3-7 days | Constant base rate | 260 | — | — | 24% | 20% | 0.50 | — | 14.5 |
+| 8-14 days | **Fitted ridge** | 260 | 0.31 | 0.26 | 30% | 33% | 0.77 | 0.023 | 14.1 |
+| 8-14 days | Rules (config) | 260 | 0.24 | 0.22 | 44% | 33% | 0.79 | — | 14.1 |
+| 8-14 days | Spread only | 260 | 0.32 | 0.29 | 33% | 17% | 0.78 | — | 14.1 |
+| 8-14 days | 538-style quality+importance | 260 | 0.03 | 0.02 | 30% | 33% | 0.48 | — | 14.5 |
+| 8-14 days | Constant base rate | 260 | — | — | 24% | 20% | 0.50 | — | 14.5 |
+
+**Verdict (0-2 days, rules model):** falls short of spread-only on within-day correlation (0.13 vs 0.22) and top-decile precision (39% vs 30%). Closing line available for 27% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 200 | 3% | 2% |
+| 5-10% | 60 | 6% | 5% |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 50.9 (median rating 52.0); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.37.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.096 |
+| quality | 0.167 |
+| importance | -0.058 |
+| stakes | 0 |
+| style | -0.026 |
+| narrative | 0 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.144 |
+| closeAbs | -6.888 |
+| closeAbs2 | -19.262 |
+| intercept | 54.86 |
+
+</details>
+
+## UECL
+
+Seasons 2023, 2024, 2025 · 447 games backfilled · tested on 2024, 2025 (trained only on earlier seasons) · 135 playoff games.
+
+| Horizon | Model | n | Spearman | Within-day ρ | Top-10% ≥65 | Great recall (top 20%) | AUC Great vs Dull | Brier P(Great) | MAE |
+|---|---|---|---|---|---|---|---|---|---|
+| 0-2 days | **Fitted ridge** | 306 | 0.08 | 0.08 | 34% | 36% | 0.56 | 0.044 | 14.3 |
+| 0-2 days | Rules (config) | 306 | 0.18 | 0.13 | 25% | 36% | 0.64 | — | 15.8 |
+| 0-2 days | Spread only | 306 | 0.12 | 0.20 | 16% | 36% | 0.59 | — | 14.3 |
+| 0-2 days | 538-style quality+importance | 306 | -0.11 | -0.05 | 13% | 7% | 0.36 | — | 14.5 |
+| 0-2 days | Constant base rate | 306 | — | — | 23% | 20% | 0.50 | — | 14.3 |
+| 0-2 days, closing line | **Fitted ridge** | 81 | 0.15 | 0.20 | 22% | 25% | 0.57 | 0.048 | 16.5 |
+| 0-2 days, closing line | Rules (config) | 81 | 0.05 | 0.03 | 20% | 25% | 0.46 | — | 20.1 |
+| 0-2 days, closing line | Spread only | 81 | 0.24 | 0.27 | 22% | 25% | 0.64 | — | 16.4 |
+| 3-7 days | **Fitted ridge** | 306 | 0.01 | -0.01 | 34% | 29% | 0.48 | 0.044 | 14.3 |
+| 3-7 days | Rules (config) | 306 | 0.15 | 0.05 | 28% | 29% | 0.63 | — | 16.4 |
+| 3-7 days | Spread only | 306 | 0.04 | 0.10 | 16% | 43% | 0.51 | — | 14.3 |
+| 3-7 days | 538-style quality+importance | 306 | -0.11 | -0.05 | 17% | 7% | 0.35 | — | 14.5 |
+| 3-7 days | Constant base rate | 306 | — | — | 23% | 20% | 0.50 | — | 14.3 |
+| 8-14 days | **Fitted ridge** | 306 | 0.03 | -0.02 | 31% | 21% | 0.53 | 0.044 | 14.3 |
+| 8-14 days | Rules (config) | 306 | 0.15 | 0.06 | 27% | 29% | 0.61 | — | 16.4 |
+| 8-14 days | Spread only | 306 | 0.04 | 0.13 | 19% | 29% | 0.54 | — | 14.3 |
+| 8-14 days | 538-style quality+importance | 306 | -0.02 | -0.03 | 14% | 21% | 0.47 | — | 14.4 |
+| 8-14 days | Constant base rate | 306 | — | — | 23% | 20% | 0.50 | — | 14.3 |
+
+**Verdict (0-2 days, rules model):** falls short of spread-only on within-day correlation (0.13 vs 0.20) and top-decile precision (25% vs 16%). Closing line available for 26% of test games.
+
+P(Great) calibration (0-2 days, fitted):
+
+| Predicted | n | Mean predicted | Observed |
+|---|---|---|---|
+| 0-5% | 274 | 3% | 4% |
+| 5-10% | 32 | 7% | 6% |
+| 10-15% | 0 | — | — |
+| 15-20% | 0 | — | — |
+| 20-30% | 0 | — | — |
+| 30-100% | 0 | — | — |
+
+Model in use: **rules**. Base rate regular 48.9 (median rating 51.0), playoff 53.5 (median 55.7); bases are the medians minus the rule terms' average contribution, so typical stakes aren't counted twice. Rules k supported by the data: 0.15.
+
+<details><summary>Fitted coefficients (points per unit)</summary>
+
+| Feature | Coef |
+|---|---|
+| closeness | 0.09 |
+| quality | 0.174 |
+| importance | -0.018 |
+| stakes | -0.017 |
+| style | -0.103 |
+| narrative | 0 |
+| availability | 0 |
+| matchup | 0 |
+| weather | 0 |
+| total | -0.894 |
+| closeAbs | -3.775 |
+| closeAbs2 | -12.739 |
+| intercept | 52.41 |
 
 </details>
 
@@ -928,4 +1538,3 @@ Model in use: **rules**. Base rate regular 51.5 (median rating 52.1); bases are 
 | intercept | 54.16 |
 
 </details>
-

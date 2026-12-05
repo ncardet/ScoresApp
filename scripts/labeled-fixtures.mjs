@@ -18,6 +18,7 @@ import { lapTable, raceControlSummary, compactRaceControl } from '../site/js/ada
 import { addDays, espnDate } from '../site/js/core/time.js';
 import { LEAGUE_BY_KEY } from '../site/js/core/leagues.js';
 import { trimSummary } from './make-fixtures.mjs';
+import { poolPartners } from '../site/js/predict/elo.js';
 import { leagueHistory } from './lib/history.mjs';
 import { walk } from './lib/elo-walk.mjs';
 import CFG from '../site/config/prediction.json' with { type: 'json' };
@@ -62,7 +63,7 @@ async function bookFor(league) {
   if (!books[league]) {
     const pool = CFG.elo[league]?.pool;
     const h = await leagueHistory(league);
-    const all = pool ? [...h, ...(await leagueHistory(league === 'ucl' ? 'uel' : 'ucl'))] : h;
+    const all = pool ? [...h, ...(await Promise.all(poolPartners(league).map((k) => leagueHistory(k)))).flat()] : h;
     const book = walk(league, all);
     const seasonTeams = new Map(h.map((x) => [x.season, x.games]));
     books[league] = { book, seasonTeams };

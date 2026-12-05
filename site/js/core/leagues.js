@@ -66,22 +66,54 @@ export const LEAGUES = [
     key: 'wsl', name: "Women's Super League", short: 'WSL', sport: 'soccer', espn: 'soccer/eng.w.1',
     periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
   },
+  // European leagues (Dec 2026): rated, predicted and calibrated like the Premier League.
+  {
+    key: 'laliga', name: 'LaLiga', short: 'LIGA', sport: 'soccer', espn: 'soccer/esp.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'seriea', name: 'Serie A', short: 'Serie A', sport: 'soccer', espn: 'soccer/ita.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'bundesliga', name: 'Bundesliga', short: 'BUN', sport: 'soccer', espn: 'soccer/ger.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'ligue1', name: 'Ligue 1', short: 'L1', sport: 'soccer', espn: 'soccer/fra.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'eredivisie', name: 'Eredivisie', short: 'ERE', sport: 'soccer', espn: 'soccer/ned.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'spl', name: 'Scottish Premiership', short: 'SPL', sport: 'soccer', espn: 'soccer/sco.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'uecl', name: 'Conference League', short: 'UECL', sport: 'soccer', espn: 'soccer/uefa.europa.conf',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1, knockouts: true,
+  },
+  // Women's top flights ESPN covers (it has no Frauen-Bundesliga, Serie A Femminile or SWPL feed).
+  {
+    key: 'ligaf', name: 'Liga F', short: 'LIGA F', sport: 'soccer', espn: 'soccer/esp.w.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'premiereligue', name: 'Première Ligue', short: 'PL F', sport: 'soccer', espn: 'soccer/fra.w.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
+  {
+    key: 'vrouwen', name: 'Vrouwen Eredivisie', short: 'ERE V', sport: 'soccer', espn: 'soccer/ned.w.1',
+    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
+  },
   {
     key: 'f1', name: 'Formula 1', short: 'F1', sport: 'racing', espn: 'racing/f1',
   },
 
   // ---- Optional leagues: off until switched on in Settings → Optional leagues. ----
   // They never reach the morning brief unless config/prediction.json brief.includeOptional is on.
-  {
-    key: 'seriea', name: 'Serie A', short: 'Serie A', sport: 'soccer', espn: 'soccer/ita.1', optional: true,
-    note: 'Soccer model · Paramount+',
-    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1,
-  },
-  {
-    key: 'uecl', name: 'Conference League', short: 'UECL', sport: 'soccer', espn: 'soccer/uefa.europa.conf', optional: true,
-    note: 'Soccer model · Paramount+',
-    periods: 2, periodMinutes: 45, otMinutes: 15, oneScore: 1, knockouts: true,
-  },
   {
     key: 'uwcl', name: "Women's Champions League", short: 'UWCL', sport: 'soccer', espn: 'soccer/uefa.wchampions', optional: true,
     note: 'Soccer model · Paramount+',

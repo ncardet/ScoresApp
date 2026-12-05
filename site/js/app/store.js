@@ -130,7 +130,7 @@ async function predictedFor(game) {
   const cal = await getCalibration(game.league);
   const preds = await loadPredictions();
   const entry = preds.map.get(game.key);
-  return predict(game, cal, { ...(entry?.inputs || {}), favorites: getSettings().favorites });
+  return predict(game, cal, { ...(entry?.inputs || {}), favorites: getSettings().favorites, services: getSettings().services });
 }
 
 export { predictedFor };
@@ -337,12 +337,12 @@ export function displayRating(day, key) {
   return null;
 }
 
-/** Sort key: rating (+ a modest boost for favorites). */
-/** Sort key = Watch Priority: rating + favorite bonus + star power (never shown as the badge). */
+/** Sort key = Watch Priority: rating + favorite + star power + on your services (never shown as the badge). */
 export function rankScore(day, game) {
   const rating = displayRating(day, game.key) || day.ratings.get(game.key)?.predicted;
   if (rating?.state === 'predicted' && rating.pred?.priority != null) return rating.pred.priority;
-  return watchPriority(game, rating?.value ?? 45, { favorites: getSettings().favorites }).value;
+  const st = getSettings();
+  return watchPriority(game, rating?.value ?? 45, { favorites: st.favorites, services: st.services }).value;
 }
 
 /** Oldest data timestamp across leagues for the "showing data from" banner. */

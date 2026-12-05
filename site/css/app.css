@@ -39,8 +39,17 @@ body {
   font: 16px/1.35 var(--font);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
-  min-height: 100vh;
-  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+  /* A fixed frame: only <main> scrolls, so the tab bar can't drift on iPhone (a position: fixed
+     bar moves with the page while iOS bounces it in the home-screen app). */
+  height: 100vh; height: 100dvh;
+  overflow: hidden;
+}
+html { height: 100%; overflow: hidden; }
+#app { height: 100%; display: flex; flex-direction: column; }
+#app > main {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: var(--wasabi-ink); text-decoration: none; }
@@ -471,9 +480,31 @@ input[type="search"], select.input {
 .team-pick img { width: 26px; height: 26px; object-fit: contain; }
 .kbd { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
 
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 14px); z-index: 60;
+  transform: translate(-50%, 12px); opacity: 0; transition: opacity .2s, transform .2s;
+  max-width: calc(100vw - 2 * var(--gutter)); padding: 10px 16px; border-radius: 999px;
+  background: var(--text); color: var(--bg); font: 700 15px/1.25 var(--font); text-align: center;
+  pointer-events: none;
+}
+.toast.open { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* ---------- version pill (brand bar) ---------- */
+.version-pill {
+  height: 26px; padding: 0 9px; border-radius: 999px; flex: none;
+  border: 2px solid var(--on-wasabi); color: var(--on-wasabi);
+  font: 800 13px/22px var(--font-cond); letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+}
+.version-pill:active { background: color-mix(in srgb, var(--on-wasabi) 14%, transparent); }
+.version-pill.fresh { background: var(--on-wasabi); color: var(--wasabi); }
+.version-pill.lg { height: 44px; padding: 0 14px; font-size: 20px; line-height: 40px; border-color: var(--text); color: var(--text); display: inline-grid; place-items: center; }
+.bar-btn[aria-disabled="true"] { opacity: 0.45; }
+
 /* ---------- tab bar ---------- */
 .tabbar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  position: relative; flex: none; z-index: 30;
   display: flex; justify-content: space-around;
   padding: 7px 6px calc(6px + var(--safe-bottom));
   background: var(--surface); border-top: var(--stroke) solid var(--text);
@@ -516,3 +547,35 @@ input[type="search"], select.input {
   background: var(--accent); color: var(--on-accent); border: 2px solid var(--text); font-size: 12px; margin-right: 6px; vertical-align: -6px;
 }
 .circle-badge.sm { width: 18px; height: 18px; font-size: 9px; margin-right: 5px; vertical-align: -3px; border-width: 1.5px; }
+
+/* ---------- Look Ahead calendar ---------- */
+.cal { padding: 10px 10px 8px; margin-top: 12px; }
+.cal-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cal-title { margin: 0; text-align: center; font: 900 20px/1.1 var(--font-display); letter-spacing: -0.02em; }
+.cal-head .round-btn:disabled { opacity: 0.35; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd { text-align: center; font: 800 12px/1 var(--font-cond); letter-spacing: 0.06em; color: var(--text-3); padding: 2px 0 4px; }
+.cal-cell {
+  position: relative; min-width: 0; aspect-ratio: 1 / 1; max-height: 64px;
+  display: grid; grid-template-rows: auto 1fr; justify-items: center; align-items: start;
+  padding: 5px 2px 4px; border-radius: 10px; border: 2px solid transparent;
+  background: var(--surface-2); color: var(--text);
+}
+.cal-cell[data-out] { background: transparent; color: var(--text-3); }
+.cal-cell[data-past] .cal-date { color: var(--text-3); }
+.cal-cell[data-today] { border-color: var(--text); }
+.cal-cell[aria-pressed="true"] { background: var(--wasabi); color: var(--on-wasabi); border-color: var(--text); }
+.cal-cell[aria-pressed="true"] .cal-date, .cal-cell[aria-pressed="true"] .cal-n { color: var(--on-wasabi); }
+.cal-cell:active { transform: scale(0.95); }
+.cal-date { font: 800 15px/1 var(--font-cond); font-variant-numeric: tabular-nums; }
+.cal-sub { align-self: end; display: inline-flex; align-items: center; gap: 3px; }
+.cal-n { font: 800 12px/1 var(--font-cond); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cal-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--text); }
+.cal-dot[data-band="ok"] { --c: var(--ok); }
+.cal-dot[data-band="good"] { --c: var(--good); }
+.cal-dot[data-band="great"] { --c: var(--great); }
+.cal-dot[data-band="dull"] { --c: var(--dull); }
+.cal-note { margin: 8px 2px 0; }
+.cal-day:not(:empty) { margin-top: 4px; }
+.empty-card { padding: 18px 16px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .cal-cell:active { transform: none; } }

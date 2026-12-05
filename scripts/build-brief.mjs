@@ -89,7 +89,7 @@ const gameUrl = (g) => (SITE_URL ? `${SITE_URL}#/game/${g.league}/${encodeURICom
 function priorityOf(g, rating) {
   if (!rating) return null;
   if (rating.pred) return rating.pred.priority;
-  return watchPriority(g, rating.value, { favorites: FAVORITES }).value;
+  return watchPriority(g, rating.value, { favorites: FAVORITES, services: MY_SERVICES }).value;
 }
 
 function entry(g, rating, { replay = false } = {}) {
@@ -164,7 +164,7 @@ async function predicted(g, preds) {
   if (g.sport === 'racing' && !g.isRace) return null;
   const cal = await getCalibration(g.league);
   const entryFor = preds.map.get(g.key);
-  return predict(g, cal, { ...(entryFor?.inputs || {}), favorites: FAVORITES });
+  return predict(g, cal, { ...(entryFor?.inputs || {}), favorites: FAVORITES, services: MY_SERVICES });
 }
 
 async function current(g, preds, errors) {

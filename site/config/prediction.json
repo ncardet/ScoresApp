@@ -61,19 +61,19 @@
     },
     "uel": {
       "regular": 49,
-      "playoff": 52
+      "playoff": 53
     },
     "f1": {
       "regular": 52,
       "playoff": 50
     },
     "seriea": {
-      "regular": 49,
+      "regular": 51,
       "playoff": 54
     },
     "uecl": {
-      "regular": 43,
-      "playoff": 64
+      "regular": 49,
+      "playoff": 53
     },
     "uwcl": {
       "regular": 40,
@@ -86,6 +86,38 @@
     "tennis": {
       "regular": 50,
       "playoff": 50
+    },
+    "laliga": {
+      "regular": 50,
+      "playoff": 53
+    },
+    "bundesliga": {
+      "regular": 51,
+      "playoff": 53
+    },
+    "ligue1": {
+      "regular": 51,
+      "playoff": 53
+    },
+    "eredivisie": {
+      "regular": 52,
+      "playoff": 53
+    },
+    "spl": {
+      "regular": 50,
+      "playoff": 53
+    },
+    "ligaf": {
+      "regular": 52,
+      "playoff": 53
+    },
+    "premiereligue": {
+      "regular": 51,
+      "playoff": 53
+    },
+    "vrouwen": {
+      "regular": 51,
+      "playoff": 53
     }
   },
   "range": {
@@ -144,7 +176,8 @@
   },
   "priority": {
     "favorite": 5,
-    "starMax": 4
+    "starMax": 4,
+    "watchable": 10
   },
   "brief": {
     "_doc": "Morning brief: Skip warns about a high-profile game (favorite, star power, national TV or a ranked college team) that projects Dull or has at least this P(Dull). Optional leagues (Serie A, NASCAR, tennis, ...) stay out unless includeOptional is true; then only the ones listed in optionalLeagues are included.",
@@ -769,6 +802,86 @@
       "_doc": "Soccer draw probability = d0 * exp(-(dElo / width)^2); refit by the backtest.",
       "d0": 0.28,
       "width": 330
+    },
+    "laliga": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "seriea": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "bundesliga": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "ligue1": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "eredivisie": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "spl": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "ligaf": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "premiereligue": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "vrouwen": {
+      "k": 20,
+      "hfa": 65,
+      "mean": 1500,
+      "carry": 0.8,
+      "mov": "soccer",
+      "newTeam": 1400
+    },
+    "uecl": {
+      "k": 20,
+      "hfa": 60,
+      "mean": 1500,
+      "carry": 0.85,
+      "mov": "soccer",
+      "pool": "uefa"
     }
   },
   "fitted": {
@@ -1256,41 +1369,41 @@
     },
     "ucl": {
       "model": "rules",
-      "k": 0.29,
+      "k": 0.28,
       "tiers": {
         "prediction": {
-          "iqr": 24.5,
+          "iqr": 24.4,
           "great": [
-            -21.9444,
-            0.355
+            -21.6574,
+            0.3498
           ],
           "dull": [
-            8.9137,
-            -0.1933
+            9.3321,
+            -0.2014
           ],
           "n": 503
         },
         "forecast": {
-          "iqr": 24.5,
+          "iqr": 24.7,
           "great": [
-            -27.8338,
-            0.4643
+            -26.9154,
+            0.4472
           ],
           "dull": [
-            9.0921,
-            -0.1956
+            9.5926,
+            -0.2052
           ],
           "n": 503
         },
         "early": {
-          "iqr": 24.5,
+          "iqr": 24.7,
           "great": [
-            -29.6618,
-            0.4983
+            -28.229,
+            0.4717
           ],
           "dull": [
-            9.2643,
-            -0.1989
+            9.6811,
+            -0.2069
           ],
           "n": 503
         }
@@ -1305,56 +1418,56 @@
     },
     "uel": {
       "model": "fitted",
-      "intercept": 53.12,
+      "intercept": 52.95,
       "coef": [
-        0.082,
-        0.054,
-        -0.039,
-        -0.062,
-        0.091,
+        0.102,
+        0.102,
+        -0.041,
+        -0.065,
+        0.09,
         0,
         0,
         0,
         0,
-        -0.472,
-        -6.152,
-        -25.938
+        -0.477,
+        -5.615,
+        -23.398
       ],
       "k": 0.2,
       "tiers": {
         "prediction": {
-          "iqr": 22.3,
+          "iqr": 22.4,
           "great": [
-            -8.555,
-            0.1031
+            -10.0289,
+            0.1313
           ],
           "dull": [
-            15.8067,
-            -0.3254
+            16.3838,
+            -0.3365
           ],
           "n": 519
         },
         "forecast": {
-          "iqr": 22.5,
+          "iqr": 22.6,
           "great": [
-            -8.4537,
-            0.1009
+            -9.9686,
+            0.1298
           ],
           "dull": [
-            13.8425,
-            -0.2863
+            14.3177,
+            -0.2955
           ],
           "n": 519
         },
         "early": {
-          "iqr": 22.4,
+          "iqr": 22.7,
           "great": [
-            -13.6937,
-            0.2007
+            -14.5693,
+            0.2173
           ],
           "dull": [
-            14.3378,
-            -0.2958
+            14.8063,
+            -0.3049
           ],
           "n": 519
         }
@@ -1561,6 +1674,541 @@
         2026
       ],
       "n": 663,
+      "updated": "2026-12-05"
+    },
+    "laliga": {
+      "model": "fitted",
+      "intercept": 53.24,
+      "coef": [
+        0.084,
+        -0.104,
+        0.077,
+        0,
+        -0.208,
+        0.002,
+        0,
+        0,
+        0,
+        -0.55,
+        -5.246,
+        -15.724
+      ],
+      "k": 0.4,
+      "tiers": {
+        "prediction": {
+          "iqr": 22.8,
+          "great": [
+            -11.7577,
+            0.1583
+          ],
+          "dull": [
+            12.5249,
+            -0.2631
+          ],
+          "n": 1140
+        },
+        "forecast": {
+          "iqr": 23,
+          "great": [
+            -12.4663,
+            0.1721
+          ],
+          "dull": [
+            13.0778,
+            -0.2742
+          ],
+          "n": 1140
+        },
+        "early": {
+          "iqr": 23.1,
+          "great": [
+            -14.2336,
+            0.2058
+          ],
+          "dull": [
+            13.2405,
+            -0.2774
+          ],
+          "n": 1140
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 1140,
+      "updated": "2026-12-05"
+    },
+    "seriea": {
+      "model": "fitted",
+      "intercept": 52.8,
+      "coef": [
+        0.065,
+        0.008,
+        -0.008,
+        0,
+        -0.087,
+        0.337,
+        0,
+        0,
+        0,
+        -0.116,
+        -2.812,
+        -8.777
+      ],
+      "k": 0.23,
+      "tiers": {
+        "prediction": {
+          "iqr": 23,
+          "great": [
+            -11.5591,
+            0.155
+          ],
+          "dull": [
+            15.4085,
+            -0.3181
+          ],
+          "n": 1140
+        },
+        "forecast": {
+          "iqr": 23.2,
+          "great": [
+            -13.0551,
+            0.1838
+          ],
+          "dull": [
+            13.9205,
+            -0.2898
+          ],
+          "n": 1140
+        },
+        "early": {
+          "iqr": 23.2,
+          "great": [
+            -12.9262,
+            0.1813
+          ],
+          "dull": [
+            13.4195,
+            -0.2801
+          ],
+          "n": 1140
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 1140,
+      "updated": "2026-12-05"
+    },
+    "bundesliga": {
+      "model": "rules",
+      "k": 0.22,
+      "tiers": {
+        "prediction": {
+          "iqr": 25.6,
+          "great": [
+            -7.6813,
+            0.0803
+          ],
+          "dull": [
+            11.9592,
+            -0.2517
+          ],
+          "n": 918
+        },
+        "forecast": {
+          "iqr": 26.2,
+          "great": [
+            -9.7805,
+            0.1207
+          ],
+          "dull": [
+            11.3116,
+            -0.2395
+          ],
+          "n": 918
+        },
+        "early": {
+          "iqr": 26,
+          "great": [
+            -9.8584,
+            0.1222
+          ],
+          "dull": [
+            11.433,
+            -0.2419
+          ],
+          "n": 918
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 918,
+      "updated": "2026-12-05"
+    },
+    "ligue1": {
+      "model": "rules",
+      "k": 0.2,
+      "tiers": {
+        "prediction": {
+          "iqr": 23.9,
+          "great": [
+            -5.2374,
+            0.0335
+          ],
+          "dull": [
+            11.0652,
+            -0.2349
+          ],
+          "n": 917
+        },
+        "forecast": {
+          "iqr": 24,
+          "great": [
+            -14.6253,
+            0.2137
+          ],
+          "dull": [
+            8.2004,
+            -0.1792
+          ],
+          "n": 917
+        },
+        "early": {
+          "iqr": 24,
+          "great": [
+            -18.2734,
+            0.2836
+          ],
+          "dull": [
+            8.4745,
+            -0.1845
+          ],
+          "n": 917
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 917,
+      "updated": "2026-12-05"
+    },
+    "eredivisie": {
+      "model": "rules",
+      "k": 0.28,
+      "tiers": {
+        "prediction": {
+          "iqr": 23.7,
+          "great": [
+            -18.1057,
+            0.2801
+          ],
+          "dull": [
+            11.6023,
+            -0.2454
+          ],
+          "n": 927
+        },
+        "forecast": {
+          "iqr": 23.8,
+          "great": [
+            -20.2399,
+            0.3205
+          ],
+          "dull": [
+            11.9268,
+            -0.2516
+          ],
+          "n": 927
+        },
+        "early": {
+          "iqr": 23.8,
+          "great": [
+            -19.897,
+            0.3141
+          ],
+          "dull": [
+            11.7499,
+            -0.2482
+          ],
+          "n": 927
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 927,
+      "updated": "2026-12-05"
+    },
+    "spl": {
+      "model": "fitted",
+      "intercept": 53.68,
+      "coef": [
+        0.11,
+        -0.016,
+        0.023,
+        0,
+        -0.06,
+        -0.085,
+        0,
+        0,
+        0,
+        -0.154,
+        -6.456,
+        -19.281
+      ],
+      "k": 0.43,
+      "tiers": {
+        "prediction": {
+          "iqr": 23.5,
+          "great": [
+            -5.8085,
+            0.0444
+          ],
+          "dull": [
+            11.8722,
+            -0.2509
+          ],
+          "n": 508
+        },
+        "forecast": {
+          "iqr": 23.4,
+          "great": [
+            -4.8312,
+            0.0257
+          ],
+          "dull": [
+            12.1413,
+            -0.2566
+          ],
+          "n": 508
+        },
+        "early": {
+          "iqr": 23.2,
+          "great": [
+            -3.5703,
+            0.0015
+          ],
+          "dull": [
+            11.9612,
+            -0.2531
+          ],
+          "n": 508
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 508,
+      "updated": "2026-12-05"
+    },
+    "uecl": {
+      "model": "rules",
+      "k": 0.2,
+      "tiers": {
+        "prediction": {
+          "iqr": 23.4,
+          "great": [
+            -13.2271,
+            0.1934
+          ],
+          "dull": [
+            9.9301,
+            -0.2122
+          ],
+          "n": 447
+        },
+        "forecast": {
+          "iqr": 24.4,
+          "great": [
+            -13.584,
+            0.1995
+          ],
+          "dull": [
+            4.5977,
+            -0.1091
+          ],
+          "n": 447
+        },
+        "early": {
+          "iqr": 24.4,
+          "great": [
+            -18.3176,
+            0.2895
+          ],
+          "dull": [
+            6.724,
+            -0.1496
+          ],
+          "n": 447
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 447,
+      "updated": "2026-12-05"
+    },
+    "ligaf": {
+      "model": "rules",
+      "k": 0.43,
+      "tiers": {
+        "prediction": {
+          "iqr": 22.2,
+          "great": [
+            -15.2746,
+            0.2233
+          ],
+          "dull": [
+            10.9635,
+            -0.2349
+          ],
+          "n": 718
+        },
+        "forecast": {
+          "iqr": 22,
+          "great": [
+            -15.4231,
+            0.2261
+          ],
+          "dull": [
+            11.6605,
+            -0.2476
+          ],
+          "n": 718
+        },
+        "early": {
+          "iqr": 22.2,
+          "great": [
+            -14.1687,
+            0.2025
+          ],
+          "dull": [
+            11.8553,
+            -0.2513
+          ],
+          "n": 718
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 718,
+      "updated": "2026-12-05"
+    },
+    "premiereligue": {
+      "model": "rules",
+      "k": 0.45,
+      "tiers": {
+        "prediction": {
+          "iqr": 22.2,
+          "great": [
+            -4.2919,
+            0.0154
+          ],
+          "dull": [
+            11.858,
+            -0.2523
+          ],
+          "n": 406
+        },
+        "forecast": {
+          "iqr": 21.5,
+          "great": [
+            -3.8929,
+            0.0077
+          ],
+          "dull": [
+            12.0145,
+            -0.2549
+          ],
+          "n": 406
+        },
+        "early": {
+          "iqr": 21.5,
+          "great": [
+            -4.4272,
+            0.018
+          ],
+          "dull": [
+            11.8384,
+            -0.2513
+          ],
+          "n": 406
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 406,
+      "updated": "2026-12-05"
+    },
+    "vrouwen": {
+      "model": "rules",
+      "k": 0.37,
+      "tiers": {
+        "prediction": {
+          "iqr": 23.5,
+          "great": [
+            -14.973,
+            0.2192
+          ],
+          "dull": [
+            9.5375,
+            -0.2067
+          ],
+          "n": 392
+        },
+        "forecast": {
+          "iqr": 23.5,
+          "great": [
+            -17.1303,
+            0.2591
+          ],
+          "dull": [
+            10.816,
+            -0.2309
+          ],
+          "n": 392
+        },
+        "early": {
+          "iqr": 23.2,
+          "great": [
+            -16.81,
+            0.2531
+          ],
+          "dull": [
+            10.6258,
+            -0.2271
+          ],
+          "n": 392
+        }
+      },
+      "trainedOn": [
+        2023,
+        2024,
+        2025
+      ],
+      "n": 392,
       "updated": "2026-12-05"
     }
   },

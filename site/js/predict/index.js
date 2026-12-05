@@ -11,6 +11,7 @@ import TEAMS from '../../config/teams.json' with { type: 'json' };
 import RATING from '../../config/rating.js';
 import { computeTerms, blowoutGuard, family } from './terms.js';
 import { normCdf } from '../rating/wp.js';
+import { whereToWatch } from '../core/watch.js';
 
 export const PREDICTION_VERSION = CFG.version;
 
@@ -91,14 +92,26 @@ function isFavoriteTeam(game, favorites) {
 }
 
 /** Watch Priority = Predicted + favorite bonus + star power / marquee (never shown as the badge). */
-export function watchPriority(game, value, { favorites = [] } = {}) {
+/**
+ * Watch Priority = rating + favorite + star power + "on your services". `services` is the list
+ * switched on in Settings; with none on (or not passed) no game gets the services boost, so the
+ * top games come from everything.
+ */
+export function watchPriority(game, value, { favorites = [], services = null } = {}) {
   const parts = [];
   if (isFavoriteTeam(game, favorites)) parts.push({ label: 'Favorite', points: CFG.priority.favorite });
+  if (onYourServices(game, services)) parts.push({ label: 'On your services', points: CFG.priority.watchable ?? 0 });
   const cap = CFG.priority.starMax; // the addendum's 0-4 for star power or marquee appeal
   let star = Math.max(starOf(game.league, game.home?.id), starOf(game.league, game.away?.id));
   if (/super bowl|world series|finals|national championship/i.test((game.notes || []).join(' '))) star = Math.max(star, 3);
   if (star) parts.push({ label: 'Star power', points: Math.min(cap, star) });
   return { value: Math.round((value ?? 50) + parts.reduce((s, p) => s + p.points, 0)), parts };
+}
+
+/** True when ESPN lists a broadcaster for the game that one of `services` carries. */
+export function onYourServices(game, services) {
+  if (!services?.length) return false;
+  return whereToWatch(game?.broadcasts, services, game?.league).status === 'ok';
 }
 
 /** Rule-based "Circle this one" flags; flagged when two or more apply. */
@@ -181,7 +194,7 @@ export function predictGame(input, ctx = {}) {
   const display = horizon.roundTo ? Math.round(value / horizon.roundTo) * horizon.roundTo : Math.round(value);
   const reasons = reasonsFrom(contrib);
   if (guard.applied) reasons.push({ text: 'Blowout risk outweighs the stakes', tone: '-', points: 0 });
-  const priority = watchPriority(game, value, { favorites: ctx.favorites });
+  const priority = watchPriority(game, value, { favorites: ctx.favorites, services: ctx.services });
   return {
     value: horizon.key === 'circle' ? null : display,
     exact: Math.round(value * 10) / 10,

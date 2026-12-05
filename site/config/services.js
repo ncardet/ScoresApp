@@ -12,6 +12,12 @@
 /** The services you have (display names). Settings can switch these off on your phone. */
 export const MY_SERVICES = ['YouTube (free)', 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix', 'Apple TV'];
 
+/**
+ * Other services Settings offers, off until switched on: they carry the European leagues the
+ * services above don't (beIN Sports for Ligue 1 is on Fubo; DAZN streams Liga F and Première Ligue).
+ */
+export const EXTRA_SERVICES = ['Fubo', 'DAZN'];
+
 /** The free YouTube service: free streams ESPN lists as "YouTube", "NFL on YouTube", ... */
 export const FREE_YOUTUBE = 'YouTube (free)';
 
@@ -42,6 +48,8 @@ export const SERVICE_SHORT = {
   'HBO Max': 'HBO Max',
   Netflix: 'Netflix',
   'Apple TV': 'Apple TV',
+  Fubo: 'Fubo',
+  DAZN: 'DAZN',
 };
 
 /** Network -> services that carry it. Keys are canonical network names. */
@@ -99,6 +107,15 @@ export const NETWORKS = {
   Netflix: ['Netflix'],
   'Apple TV': ['Apple TV'], // every MLS match (Season Pass is part of Apple TV since 2026) and F1
 
+  // Soccer-heavy networks and streamers
+  'beIN Sports': ['Fubo'],
+  'beIN Sports en Español': ['Fubo'],
+  'Fox Soccer Plus': ['Fubo'],
+  DAZN: ['DAZN'],
+  'TUDN': ['YouTube TV'],
+  UniMás: ['YouTube TV'],
+  Univision: ['YouTube TV'],
+
   // Free
   YouTube: [FREE_YOUTUBE],
 };
@@ -146,6 +163,14 @@ export const ALIASES = {
   'NBC Sports on YouTube': 'YouTube',
   'WSL YouTube': 'YouTube',
   'YouTube (free)': 'YouTube',
+  beIN: 'beIN Sports',
+  'beIN SPORTS': 'beIN Sports',
+  'beIN Sports USA': 'beIN Sports',
+  'beIN SPORTS XTRA': 'beIN Sports',
+  'beIN Sports Xtra': 'beIN Sports',
+  'beIN SPORTS en Español': 'beIN Sports en Español',
+  'DAZN Women\'s Football': 'DAZN',
+  'Unimas': 'UniMás',
 };
 
 /**
@@ -169,8 +194,16 @@ export const LEAGUE_CARRIERS = {
   nwsl: ['CBS', 'Paramount+', 'ABC', 'ESPN', 'Prime Video', 'ION'],
   wsl: ['Paramount+', 'CBS Sports Network'],
   f1: ['Apple TV'],
-  seriea: ['Paramount+', 'CBS Sports Network'],
-  uecl: ['Paramount+'],
+  laliga: ['ESPN', 'ESPN+', 'ESPN Deportes'],
+  seriea: ['Paramount+', 'CBS Sports Network', 'CBS Sports Golazo Network'],
+  bundesliga: ['ESPN', 'ESPN2', 'ESPN+', 'ESPN Deportes'],
+  ligue1: ['beIN Sports', 'beIN Sports en Español'],
+  eredivisie: ['ESPN+'],
+  spl: ['CBS Sports Network', 'Paramount+'],
+  uecl: ['Paramount+', 'CBS Sports Golazo Network'],
+  ligaf: ['DAZN', 'ESPN+'],
+  premiereligue: ['DAZN'],
+  vrouwen: ['ESPN+', 'DAZN'],
   uwcl: ['Paramount+', 'ESPN+'],
   nascar: ['FOX', 'FS1', 'NBC', 'USA Network', 'TNT', 'truTV', 'HBO Max', 'Prime Video'],
   tennis: ['ESPN', 'ESPN2', 'ABC', 'ESPN+', 'TNT', 'truTV', 'HBO Max'],

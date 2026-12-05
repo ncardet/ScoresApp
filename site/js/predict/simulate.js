@@ -59,6 +59,54 @@ export const FORMATS = {
   uel: { points: 'soccer', outcomes: [
     { key: 'top8', label: 'top-eight', weight: 1, kind: 'allRank', n: 8 },
     { key: 'top24', label: 'knockout', weight: 0.8, kind: 'allRank', n: 24 },
+  ] },  laliga: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top4', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 4 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 3 },
+  ] },
+  seriea: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top4', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 4 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 3 },
+  ] },
+  bundesliga: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top4', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 4 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 2 },
+  ] },
+  ligue1: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top3', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 3 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 2 },
+  ] },
+  eredivisie: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top2', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 2 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 1 },
+  ] },
+  spl: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top2', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 2 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 1 },
+  ] },
+  ligaf: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top2', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 2 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 2 },
+  ] },
+  premiereligue: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top3', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 3 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 2 },
+  ] },
+  vrouwen: { points: 'soccer', outcomes: [
+    { key: 'title', label: 'title', weight: 1, kind: 'allRank', n: 1 },
+    { key: 'top2', label: 'Champions League', weight: 0.7, kind: 'allRank', n: 2 },
+    { key: 'relegation', label: 'relegation', weight: 1, kind: 'allBottom', n: 1 },
+  ] },
+  uecl: { points: 'soccer', outcomes: [
+    { key: 'top8', label: 'top-eight', weight: 1, kind: 'allRank', n: 8 },
+    { key: 'top24', label: 'knockout', weight: 0.8, kind: 'allRank', n: 24 },
   ] },
 };
 

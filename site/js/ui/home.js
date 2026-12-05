@@ -1,9 +1,9 @@
 // Home ("Today"): favorites pinned on top, then Live now (by current excitement), then every
-// other game ranked by Watch Priority (rating + favorites + star power). League chips, date picker, pull-to-refresh,
+// other game ranked by Watch Priority (rating + favorites + star power + on your services). League chips, date picker, pull-to-refresh,
 // and auto-refresh every ~45 s while a game is live and the app is visible.
 
 import { h, clear, fill, icon, sportIcon } from './dom.js';
-import { gameRow, sectionHeader, skeletonList, appHeader, barButton, picksCarousel, watchInfo } from './components.js';
+import { gameRow, sectionHeader, skeletonList, appHeader, barButton, picksCarousel, watchInfo, toast } from './components.js';
 import {
   loadDay, getDay, subscribe, displayRating, rankScore, refreshLive, hasLive, dataStatus, prefetchPublishedRatings,
 } from '../app/store.js';
@@ -44,7 +44,9 @@ const order = (g) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2);
 export function homeView(root, params = {}) {
   const dateKey = isValidKey(params.date) ? params.date : todayKey();
   let filter = readFilter();
-  let watchOnly = readWatch();
+  // With every service switched off there's nothing to filter by: the toggle is disabled.
+  const noServices = !getSettings().services.length;
+  let watchOnly = readWatch() && !noServices;
   let sortBy = readSort();
   const day = getDay(dateKey);
   const listEl = h('div', { class: 'home-list' });
@@ -60,9 +62,10 @@ export function homeView(root, params = {}) {
     onchange: (e) => { if (isValidKey(e.target.value)) go(e.target.value); },
   });
   const refreshBtn = barButton('refresh', 'Refresh', () => refresh(true));
-  const watchBtn = barButton(watchOnly ? 'tvOn' : 'tv', 'Only games I can watch', () => setWatchOnly(!watchOnly));
+  const watchBtn = barButton(watchOnly ? 'tvOn' : 'tv', 'Only games I can watch', () => (noServices ? toast('Pick your services in Settings to use this') : setWatchOnly(!watchOnly)));
   watchBtn.setAttribute('aria-pressed', String(watchOnly));
-  watchBtn.title = 'Only games I can watch';
+  watchBtn.title = noServices ? 'Pick services in Settings' : 'Only games I can watch';
+  if (noServices) { watchBtn.setAttribute('aria-disabled', 'true'); watchBtn.setAttribute('aria-label', 'Only games I can watch: pick services in Settings first'); }
   const today = todayKey();
   const stripTitle = dateKey === today ? "Today's games" : dateKey < today ? 'Results' : 'Schedule';
 
@@ -236,7 +239,7 @@ export function homeView(root, params = {}) {
         h('div', { class: 'card list' }, live.map((e) => row(e, showLeague))));
     }
     if (others.length) {
-      // Watch Priority (rating + favorites + star power), or game time: coming up soonest first.
+      // Watch Priority (rating + favorites + star power + services), or game time: coming up soonest first.
       if (sortBy === 'time') others.sort(byGameTime);
       else others.sort((a, b) => rankScore(day, b.game) - rankScore(day, a.game) || new Date(a.game.start) - new Date(b.game.start));
       // The strip already says Results / Schedule, so the list heading doesn't repeat it.
@@ -267,7 +270,7 @@ export function homeView(root, params = {}) {
   // Pull to refresh (iOS standalone PWAs have no native pull-to-refresh).
   let y0 = null;
   let pulled = 0;
-  const onStart = (e) => { y0 = window.scrollY <= 0 && !document.querySelector('.sheet') ? e.touches[0].clientY : null; pulled = 0; };
+  const onStart = (e) => { y0 = (document.querySelector('#app > main')?.scrollTop || 0) <= 0 && !document.querySelector('.sheet') ? e.touches[0].clientY : null; pulled = 0; };
   const onMove = (e) => {
     if (y0 == null) return;
     pulled = e.touches[0].clientY - y0;

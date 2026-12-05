@@ -13,6 +13,14 @@ import uel from './uel.js';
 import mls from './mls.js';
 import nwsl from './nwsl.js';
 import wsl from './wsl.js';
+import laliga from './laliga.js';
+import bundesliga from './bundesliga.js';
+import ligue1 from './ligue1.js';
+import eredivisie from './eredivisie.js';
+import spl from './spl.js';
+import ligaf from './ligaf.js';
+import premiereligue from './premiereligue.js';
+import vrouwen from './vrouwen.js';
 import f1 from './f1.js';
 import seriea from './seriea.js';
 import uecl from './uecl.js';
@@ -21,7 +29,7 @@ import nascar from './nascar.js';
 import tennis from './tennis.js';
 import ufc from './ufc.js';
 
-export const ADAPTERS = { nfl, cfb, nba, wnba, mcbb, wcbb, mlb, nhl, epl, ucl, uel, mls, nwsl, wsl, f1, seriea, uecl, uwcl, nascar, tennis, ufc };
+export const ADAPTERS = { nfl, cfb, nba, wnba, mcbb, wcbb, mlb, nhl, epl, ucl, uel, mls, nwsl, wsl, laliga, seriea, bundesliga, ligue1, eredivisie, spl, uecl, ligaf, premiereligue, vrouwen, f1, uwcl, nascar, tennis, ufc };
 
 export function adapter(key) {
   const a = ADAPTERS[key];

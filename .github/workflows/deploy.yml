@@ -28,14 +28,17 @@ jobs:
         with:
           # Callers may have just pushed a data commit: deploy the latest main, not the trigger SHA.
           ref: ${{ github.event.repository.default_branch }}
+          # Full history: the version number counts app commits (scripts/stamp-version.mjs).
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Tests (rating maths on saved games, no network)
         run: npm test
-      - name: Offline file list + service worker build stamp
+      - name: Offline file list, version and service worker build stamp
         run: |
           node scripts/precache.mjs
+          node scripts/stamp-version.mjs
           sed -i "s/__BUILD__/${GITHUB_SHA::12}-${GITHUB_RUN_NUMBER}/" site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

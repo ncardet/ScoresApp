@@ -12,14 +12,20 @@ morning-brief feed, and free data sources (ESPN's public site API, plus OpenF1 f
 - **Game page:** score header; rating with a tap-to-explain sheet; excitement curve; win probability;
   linescore, scoring, box score and play-by-play. Soccer adds FotMob-style xG, match stats, momentum
   and lineups on a pitch. F1 adds classification, leader by lap, safety cars and the title race.
-- **Look Ahead:** the next 14 days of predictions grouped by day and ordered by Watch Priority, each
+- **Version:** the brand bar shows the running version (v1.0, v1.1, …; every app update adds 0.1).
+  After an update takes over you see "Updated to v1.x" once. Tap the pill for when it was published.
+- **Look Ahead:** a month calendar on top: each day shows its game count and a dot coloured by its
+  best predicted rating; tap a day for its games (later days load from ESPN, past days open that
+  day's results). Below it, the next 14 days of predictions grouped by day and ordered by Watch Priority, each
   with its horizon label (Prediction, Forecast, Early look), number, likely range and chance of a
   Great game; league and favorites filters; a "Circle this one" list of flagged games further out.
   Leagues with nothing in the next 14 days get one line instead ("WNBA: off-season", "MLB returns
   Feb 19, 2027 (preseason)").
 - **Leagues:** NFL, college football, NBA, WNBA, both college basketball leagues, MLB, NHL, Premier
-  League, Champions League, Europa League, MLS, NWSL, WSL and F1. **Optional leagues**, off until
-  switched on in Settings: Serie A, the Conference League and the Women's Champions League
+  League, LaLiga, Serie A, Bundesliga, Ligue 1, Eredivisie, Scottish Premiership, Champions League,
+  Europa League, Conference League, MLS, NWSL, WSL, Liga F, Première Ligue, Vrouwen Eredivisie and
+  F1. (ESPN has no feed for the Frauen-Bundesliga, Serie A Femminile or the Scottish women's
+  league.) **Optional leagues**, off until switched on in Settings: the Women's Champions League
   (soccer model), NASCAR Cup (schedule and results), tennis Grand Slam singles (basic rating) and
   UFC (schedule only).
 - **Where to watch:** each game shows the first of your services that carries it. A free YouTube
@@ -39,7 +45,9 @@ Ratings: **0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great.** An out
 median game for its league.
 
 Two numbers per game: the badge always shows **Predicted Excitement** (objective, no personal
-boosts). Lists are ordered by **Watch Priority** = prediction + 5 for your favorites + 0–4 star power.
+boosts). Lists are ordered by **Watch Priority** = prediction + 5 for your favorites + 0–4 star power
++ 10 when the game is on one of your services (Settings → My services). With every service off,
+nothing gets that boost, so the top games come from everything.
 
 ## Run locally
 
@@ -110,7 +118,7 @@ Everything you're likely to edit lives in `site/config/`:
 | File | What |
 |---|---|
 | `favorites.js` | Your teams (ESPN team id plus leagues). Pinned on Today, starred, and used by the brief. |
-| `services.js` | Your services (`MY_SERVICES`, including free YouTube), which networks each carries (`NETWORKS`, `ALIASES`), Paramount+ plan (`PARAMOUNT_PREMIUM`), preference order, each league's usual networks and your known gaps (for Settings → What my services cover). |
+| `services.js` | Your services (`MY_SERVICES`, including free YouTube; `EXTRA_SERVICES` such as Fubo for beIN and DAZN, off until switched on), which networks each carries (`NETWORKS`, `ALIASES`), Paramount+ plan (`PARAMOUNT_PREMIUM`), preference order, each league's usual networks and your known gaps (for Settings → What my services cover). |
 | `rating.js` | Post-game component weights and amplifiers, bands, calibration curve, novelty bonuses, rivalries. |
 | `../css/tokens.css` | Every colour, light and dark: surfaces, text, wasabi, salmon accent and the excitement bands. The only file with colour values; run `npm run check:contrast` after editing. |
 | `prediction.json` | Pre-game model: base rates, k, per-sport term tables, Elo settings, horizons, ranges, brief settings, and the backtest's fitted values (`fitted`). |

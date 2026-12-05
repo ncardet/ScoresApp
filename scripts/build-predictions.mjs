@@ -13,6 +13,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { appendFileSync } from 'node:fs';
 import CFG from '../site/config/prediction.json' with { type: 'json' };
 import FAVORITES from '../site/config/favorites.js';
+import { MY_SERVICES } from '../site/config/services.js';
 import { ADAPTERS } from '../site/js/adapters/index.js';
 import { getJson, mapLimit } from '../site/js/adapters/espn/client.js';
 import { parseOdds } from '../site/js/adapters/espn/parse.js';
@@ -20,6 +21,7 @@ import { LEAGUE_BY_KEY, OPTIONAL_LEAGUES } from '../site/js/core/leagues.js';
 import { addDays, todayKey, ptParts, ptDateKey } from '../site/js/core/time.js';
 import { predictGame, PREDICTION_VERSION, isPlayoff } from '../site/js/predict/index.js';
 import { simulateSeason, standingsFrom, countsInStandings, FORMATS, seededRng } from '../site/js/predict/simulate.js';
+import { poolPartners } from '../site/js/predict/elo.js';
 import { leagueHistory, SEASONS } from './lib/history.mjs';
 import { walk } from './lib/elo-walk.mjs';
 import { scoringStyle } from '../site/js/predict/style.js';
@@ -211,7 +213,7 @@ async function leaguePredictions(league, today) {
   const cfg = SEASONS[league];
   const pool = CFG.elo[league]?.pool;
   const hist = await leagueHistory(league, { refreshRecentHours: 2 });
-  const poolHist = pool ? [...hist, ...(await leagueHistory(league === 'ucl' ? 'uel' : 'ucl', { refreshRecentHours: 2 }))] : hist;
+  const poolHist = pool ? [...hist, ...(await Promise.all(poolPartners(league).map((k) => leagueHistory(k, { refreshRecentHours: 2 })))).flat()] : hist;
   const book = walk(league, poolHist);
   await mkdir(`${OUT}/elo`, { recursive: true });
   await writeFile(`${OUT}/elo/${league}.json`, JSON.stringify(book.toJSON()));
@@ -274,7 +276,7 @@ async function leaguePredictions(league, today) {
       extras: avail.get(g.id) || null,
       goalieNo1: goalies ? { home: goalies.get(g.h.id) || null, away: goalies.get(g.a.id) || null } : null,
     };
-    const pred = predictGame(game, { ...inputs, favorites: FAVORITES });
+    const pred = predictGame(game, { ...inputs, favorites: FAVORITES, services: MY_SERVICES });
     if (!pred) continue;
     const entry = {
       key: `${league}:${g.id}`, league, id: g.id, start: g.start, day: g.day,

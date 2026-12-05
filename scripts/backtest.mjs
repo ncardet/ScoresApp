@@ -15,6 +15,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import CFG from '../site/config/prediction.json' with { type: 'json' };
 import RATING from '../site/config/rating.js';
+import { poolPartners } from '../site/js/predict/elo.js';
 import { leagueHistory, SEASONS } from './lib/history.mjs';
 import { walk } from './lib/elo-walk.mjs';
 import { leagueStructure } from './lib/structure.mjs';
@@ -70,7 +71,7 @@ async function teamLeagueRows(league) {
   const cfg = SEASONS[league];
   const pool = CFG.elo[league]?.pool;
   const histories = await leagueHistory(league);
-  const poolHist = pool ? [...histories, ...(await leagueHistory(league === 'ucl' ? 'uel' : 'ucl'))] : histories;
+  const poolHist = pool ? [...histories, ...(await Promise.all(poolPartners(league).map((k) => leagueHistory(k)))).flat()] : histories;
   const structure = await leagueStructure(league);
   const book = walk(league, poolHist);
 

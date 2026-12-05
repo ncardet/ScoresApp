@@ -6,6 +6,7 @@ import { whereToWatch } from '../core/watch.js';
 import { getSettings, favoriteFor } from '../core/settings.js';
 import { LEAGUE_BY_KEY } from '../core/leagues.js';
 import { BRAND_MARK } from './brand-mark.js';
+import { VERSION, versionLabel, builtAt } from '../../version.js';
 
 const STATE_LABEL = { predicted: 'Predicted', live: 'Live', final: 'Final' };
 
@@ -24,8 +25,35 @@ export function appHeader({ title, meta = null, back = null, actions = [] } = {}
     h('div', { class: 'brandbar' },
       back ? backButton(back) : h('a', { class: 'wordmark', href: '#/', 'aria-label': 'Sideline: today' }, h('b', null, 'Side'), 'line'),
       brandBadge(),
-      h('div', { class: 'bar-actions' }, actions)),
+      h('div', { class: 'bar-actions' }, versionPill(), actions)),
     h('div', { class: 'strip' }, h('h1', { class: 'strip-title' }, title), meta instanceof Node ? meta : meta ? h('span', { class: 'meta' }, meta) : null));
+}
+
+/** The version pill in the brand bar ("v1.3"); tapping it shows what's running. */
+export function versionPill() {
+  return h('button', { class: 'version-pill', type: 'button', 'aria-label': `Sideline ${versionLabel()}: about this version`, onclick: openVersionSheet }, versionLabel());
+}
+
+export function openVersionSheet() {
+  const built = builtAt();
+  const fmt = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  showSheet('About this version',
+    h('div', { class: 'explain-head' },
+      h('span', { class: 'version-pill lg' }, versionLabel()),
+      h('div', null,
+        h('h3', null, VERSION.startsWith('__') ? 'Development build' : `Sideline ${versionLabel()}`),
+        h('div', { class: 'muted' }, built ? `Published ${fmt(built)} PT` : 'Running from your computer, not the published app'))),
+    h('p', { class: 'tiny' }, 'Every update to the app adds 0.1 (v1.0, v1.1, v1.2 …). When a new version takes over, you\'ll see "Updated to" once.'));
+}
+
+/** A short message at the bottom of the screen, gone after a few seconds. */
+export function toast(text, { ms = 3200 } = {}) {
+  document.querySelector('.toast')?.remove();
+  const el = h('div', { class: 'toast', role: 'status' }, text);
+  document.body.append(el);
+  requestAnimationFrame(() => el.classList.add('open'));
+  setTimeout(() => { el.classList.remove('open'); setTimeout(() => el.remove(), 300); }, ms);
+  return el;
 }
 
 /** An icon button for the brand bar. */
@@ -111,12 +139,9 @@ export function closeSheet() {
 
 /** Bottom sheet explaining a rating in plain English. */
 export function openRatingSheet(rating, { title = '', predicted = null } = {}) {
-  closeSheet();
-  const backdrop = h('div', { class: 'sheet-backdrop', onclick: closeSheet });
   const reasons = rating.reasons?.length ? rating.reasons : [{ text: 'Not much to report yet', tone: '-' }];
   const comps = rating.components ? Object.entries(rating.components) : [];
-  const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Why this rating' },
-    h('div', { class: 'grab' }),
+  showSheet('Why this rating',
     h('div', { class: 'explain-head' },
       h('span', { class: 'badge lg', 'data-band': rating.band.key, 'data-state': rating.state }, String(rating.value)),
       h('div', null,
@@ -133,6 +158,14 @@ export function openRatingSheet(rating, { title = '', predicted = null } = {}) {
     h('p', { class: 'tiny', style: { marginTop: '14px' } },
       '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. A median game for its league is 52; about 3% are Great.'),
   );
+}
+
+/** A bottom sheet with any content: tap outside, Escape or swipe down to close. */
+export function showSheet(label, ...children) {
+  closeSheet();
+  const backdrop = h('div', { class: 'sheet-backdrop', onclick: closeSheet });
+  const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
+    h('div', { class: 'grab' }), ...children);
   document.body.append(backdrop, sheet);
   requestAnimationFrame(() => { backdrop.classList.add('open'); sheet.classList.add('open'); });
   // Swipe down to close.

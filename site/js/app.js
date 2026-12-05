@@ -12,7 +12,9 @@ import { gameView } from './ui/game.js';
 import { standingsView } from './ui/standings.js';
 import { aheadView } from './ui/ahead.js';
 import { settingsView } from './ui/settings.js';
-import { closeSheet } from './ui/components.js';
+import { closeSheet, toast } from './ui/components.js';
+import { versionLabel } from '../version.js';
+import { checkUpdated } from './core/updated.js';
 import { prunePersisted } from './adapters/espn/client.js';
 import { initTheme } from './core/theme.js';
 
@@ -49,7 +51,8 @@ function tabbar(active) {
 }
 
 function route() {
-  if (currentHash != null) scrollMemory.set(currentHash, window.scrollY);
+  // <main> is the scroller (the tab bar sits below it), so remember its position per screen.
+  if (currentHash != null) scrollMemory.set(currentHash, root.querySelector('main')?.scrollTop || 0);
   closeSheet();
   if (cleanup) { try { cleanup(); } catch { /* ignore */ } }
   const { name, params } = parse(location.hash);
@@ -58,7 +61,7 @@ function route() {
   clear(root).append(container, tabbar(name === 'game' ? 'home' : name));
   cleanup = VIEWS[name](container, params) || null;
   const y = scrollMemory.get(currentHash);
-  requestAnimationFrame(() => window.scrollTo(0, y || 0));
+  requestAnimationFrame(() => { container.scrollTop = y || 0; });
 }
 
 window.addEventListener('hashchange', route);
@@ -67,9 +70,28 @@ window.addEventListener('sideline:theme', () => route()); // keeps the scroll po
 route();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // A new deploy's worker takes over straight away (skipWaiting + claim): reload once so the new
+  // code runs now rather than on the next open. Not on the first install (no previous controller).
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW registration failed', e));
   });
+}
+
+// "Updated to v1.4": once, the first time a new version runs on this phone.
+const update = checkUpdated(versionLabel());
+if (update) {
+  setTimeout(() => {
+    toast(`Updated to ${update}`);
+    for (const pill of document.querySelectorAll('.brandbar .version-pill')) pill.classList.add('fresh');
+    setTimeout(() => document.querySelectorAll('.version-pill.fresh').forEach((p) => p.classList.remove('fresh')), 4000);
+  }, 600);
 }
 
 // Housekeeping: keep the offline cache bounded.

@@ -43,7 +43,8 @@ for (const mode of ['light', 'dark']) {
   for (const [name, hash] of SCREENS) {
     await page.goto(`${BASE}${hash}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(name === 'settings' ? 2500 : 8000);
-    await page.evaluate((y) => window.scrollTo(0, y), +(process.env.SCROLL || 0));
+    // <main> is the scroller (the page itself never scrolls; see the tab bar note in app.css).
+    await page.evaluate((y) => { const m = document.querySelector('#app > main'); if (m) m.scrollTop = y; else window.scrollTo(0, y); }, +(process.env.SCROLL || 0));
     if (process.env.SHEET) { await page.click('.rating-card'); await page.waitForTimeout(700); }
     const file = `${OUT}/${label}-${name}-${mode}.png`;
     await page.screenshot({ path: file });
