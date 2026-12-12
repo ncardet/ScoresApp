@@ -792,3 +792,32 @@ Five changes, now that the app isn't limited to the services I used to pay for.
     Today's TV filter is greyed out (tapping it says to pick services) instead of hiding every game.
   - The rating number never changes; this is ordering only. The brief and nightly predictions use
     `MY_SERVICES`.
+
+## Version 1.1 (December 2026)
+
+- **"Not on your services" only with a service on.** With every service off the label would be
+  on every game and mean nothing, so `whereToWatch()` returns `unknown` (show nothing) when no
+  services are on. Every display reads that one function: rows, Top picks, the game page and Look
+  Ahead. Settings → What my services cover shows a one-line hint instead of a "Not on your services"
+  row per league. Ranking was already unaffected (no services means no boost and no filter).
+- **A calmer, faster open.** Profiling Today on an emulated iPhone 15 showed the problem was churn
+  rather than layout shift (CLS 0.001): about 29 scoreboards arrived one by one and each redrew
+  and re-sorted the list, ~15 final ratings did the same, the chips appeared one at a time and the
+  Top picks carousel was rebuilt (logos flashing) on every redraw.
+  - `loadDay` gathers the scoreboards that arrive within 1.2 s and shows them in one update; a
+    slower league still appears when it arrives. A saved list on screen stays until then.
+  - While the day is loading or ratings are pending, each list keeps the order it was drawn in
+    (`holdOrder` in `core/order.js`; new games go in at their ranked spot). When the last rating
+    lands there is one reorder, and rows slide to their places (FLIP via the Web Animations API,
+    off under reduced motion). Pull to refresh, the sort switch and the chips reorder at once.
+  - Today builds a signature of what it would show and skips the DOM write when nothing changed;
+    while loading, redraws are capped at about four a second. The chips and the Top picks carousel
+    are only rebuilt when their content changes.
+  - `scripts/precache.mjs` writes a `<link rel="modulepreload">` for every module `app.js` reaches
+    (79) into `index.html`, so a first open fetches the code at once instead of discovering it a
+    few imports deep. No bundler: the code keeps its relative `import.meta.url` data paths. The
+    second font weight is preloaded too.
+  - Result: a first open shows the whole list in one step (0.9 s locally, was a trickle from 1.1
+    to 1.7 s) and reorders once; a repeat open shows the finished list by 0.4 s and then holds
+    still. The list is written 3–5 times while loading instead of dozens; a browser test keeps it
+    under 7.

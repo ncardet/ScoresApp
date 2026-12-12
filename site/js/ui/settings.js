@@ -74,7 +74,8 @@ export function settingsView(root) {
     // What my services cover (read-only): each core league and each optional league switched on.
     const covered = [...CORE_LEAGUES, ...OPTIONAL_LEAGUES.filter((l) => st.optionalLeagues.includes(l.key))];
     parts.push(h('div', { class: 'section-h' }, h('h2', null, 'What my services cover'), h('span', { class: 'meta' }, 'from config/services.js')));
-    parts.push(h('div', { class: 'card list' }, covered.map((l) => {
+    if (!st.services.length) parts.push(h('p', { class: 'tiny cover-hint', style: { margin: '6px 4px' } }, 'Switch on a service above to see what it covers.'));
+    else parts.push(h('div', { class: 'card list' }, covered.map((l) => {
       const c = coverage(l.key, st.services);
       return h('div', { class: 'cover-row' },
         h('div', { class: 'cover-name' }, sportIcon(l.sport), l.name),

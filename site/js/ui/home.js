@@ -11,7 +11,7 @@ import { todayKey, addDays, dayLabel, longDayLabel, formatClock, isValidKey } fr
 import { LEAGUE_BY_KEY, LEAGUES } from '../core/leagues.js';
 import { favoriteFor, getSettings } from '../core/settings.js';
 import { cantWatch } from '../core/watch.js';
-import { byGameTime } from '../core/order.js';
+import { byGameTime, holdOrder } from '../core/order.js';
 
 const FILTER_KEY = 'sideline.filter';
 const WATCH_KEY = 'sideline.watchable';
@@ -98,11 +98,15 @@ export function homeView(root, params = {}) {
     return out;
   }
 
+  let chipsSig = '';
   function renderChips(all) {
     const counts = {};
     for (const e of all) counts[e.game.league] = (counts[e.game.league] || 0) + 1;
     const keys = LEAGUES.map((l) => l.key).filter((k) => counts[k]);
     if (filter !== 'all' && !counts[filter] && day.loadedOnce) filter = 'all';
+    const sig = [filter, all.length, ...keys.map((k) => `${k}${counts[k]}`)].join('|');
+    if (sig === chipsSig) return;
+    chipsSig = sig;
     fill(chipsEl, 
       h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === 'all'), onclick: () => setFilter('all') }, 'All', h('span', { class: 'count' }, all.length || '')),
       keys.map((k) => h('button', { class: 'chip', type: 'button', 'aria-pressed': String(filter === k), onclick: () => setFilter(k) },
@@ -121,6 +125,7 @@ export function homeView(root, params = {}) {
 
   function setSort(v) {
     sortBy = v;
+    held.clear();
     writeSort(v);
     render();
   }
@@ -138,6 +143,7 @@ export function homeView(root, params = {}) {
 
   function setFilter(k) {
     filter = k;
+    held.clear();
     writeFilter(k);
     render();
   }
@@ -177,13 +183,65 @@ export function homeView(root, params = {}) {
     return el;
   }
 
-  function render() {
-    rowsUsed = new Set();
-    renderList();
-    for (const k of rowCache.keys()) if (!rowsUsed.has(k)) rowCache.delete(k);
+  // While the day is loading or ratings are still arriving, each list keeps the order it was
+  // drawn in (new games go in at their ranked spot); when everything has landed, one reorder,
+  // with rows sliding to their new places.
+  const held = new Map(); // list name -> Map(key -> position)
+  const settling = () => !!day.loading || day.pending.size > 0;
+  function arrange(name, fresh) {
+    const list = settling() ? holdOrder(fresh, held.get(name)) : fresh;
+    held.set(name, new Map(list.map((e, i) => [e.game.key, i])));
+    return list;
   }
 
+  // The carousel is reused while its games and what they show are unchanged (no logo flashes).
+  let picksCache = null;
+  function picksEl(picks) {
+    const sig = picks.map((e) => rowSig(e, true)).join('~');
+    if (picksCache?.sig !== sig) picksCache = { sig, el: picksCarousel(picks, { keep: picksKeep }) };
+    return picksCache.el;
+  }
+
+  const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let listSig = null;
+  let lastRender = 0;
+  let renderTimer = 0;
+  function render() {
+    clearTimeout(renderTimer);
+    renderTimer = 0;
+    lastRender = Date.now();
+    rowsUsed = new Set();
+    const before = new Map();
+    for (const { el } of rowCache.values()) if (el.isConnected) before.set(el, el.getBoundingClientRect().top);
+    const { nodes, sig } = renderList();
+    if (sig !== listSig) {
+      listSig = sig;
+      fill(listEl, nodes);
+      // FLIP: rows that moved slide from where they were.
+      if (!reduceMotion() && before.size) {
+        const vh = window.innerHeight || 800;
+        for (const [el, top] of before) {
+          if (!el.isConnected) continue;
+          const d = top - el.getBoundingClientRect().top;
+          if (Math.abs(d) > 1 && Math.abs(d) < vh) el.animate?.([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+        }
+      }
+    }
+    for (const k of rowCache.keys()) if (!rowsUsed.has(k)) rowCache.delete(k);
+  }
+  /** Store updates: at most ~4 redraws a second while loading, the first one straight away. */
+  function scheduleRender() {
+    const wait = settling() ? 250 - (Date.now() - lastRender) : 0;
+    if (wait <= 0) render();
+    else if (!renderTimer) renderTimer = setTimeout(render, wait);
+  }
+
+  /** Builds the list's nodes and a signature of what they show (unchanged -> no DOM write). */
   function renderList() {
+    const nodes = [];
+    const sig = [];
+    const put = (node, token) => { nodes.push(node); sig.push(token); };
+    const done = () => ({ nodes, sig: sig.join('\n') });
     const everything = entries();
     // "Only games I can watch": drop games on none of your services, favorites included.
     const services = getSettings().services;
@@ -194,24 +252,23 @@ export function homeView(root, params = {}) {
     renderBanner();
     const pin = getSettings().pinFavorites !== false;
     const shown = all.filter((e) => filter === 'all' || e.game.league === filter);
-    clear(listEl);
     if (everything.length && !all.length) {
-      listEl.append(h('div', { class: 'empty' },
+      put(h('div', { class: 'empty' },
         h('div', { class: 'big' }, 'No games you can watch'),
         h('div', null, `${hidden} game${hidden === 1 ? " isn't" : "s aren't"} on your services.`),
-        h('div', { style: { marginTop: '14px' } }, showHidden())));
-      return;
+        h('div', { style: { marginTop: '14px' } }, showHidden())), `nowatch${hidden}`);
+      return done();
     }
     if (!all.length) {
-      if (day.loading || !day.loadedOnce) listEl.append(skeletonList(6));
+      if (day.loading || !day.loadedOnce) put(skeletonList(6), 'skeleton');
       else {
         const allFailed = day.leagues.size > 0 && [...day.leagues.values()].every((s) => s.error);
-        listEl.append(h('div', { class: 'empty' },
+        put(h('div', { class: 'empty' },
           h('div', { class: 'big' }, allFailed ? "Couldn't reach ESPN" : `No games ${dateKey === todayKey() ? 'today' : `on ${dayLabel(dateKey)}`}`),
           h('div', null, allFailed ? 'Check your connection and try again.' : 'Try another day with the arrows above.'),
-          h('button', { class: 'btn', type: 'button', style: { marginTop: '14px' }, onclick: () => refresh(true) }, 'Retry')));
+          h('button', { class: 'btn', type: 'button', style: { marginTop: '14px' }, onclick: () => refresh(true) }, 'Retry')), `empty${allFailed}${filter}`);
       }
-      return;
+      return done();
     }
     const showLeague = filter === 'all';
     // Top picks: the best few games still to come (live first), or the day's best finals.
@@ -219,10 +276,16 @@ export function homeView(root, params = {}) {
     // Optional leagues without a game page (tennis, NASCAR, UFC) never make Top Picks: the cards link to game pages.
     const pool = shown.filter((e) => e.rating && !e.game.canceled && (e.game.sport !== 'racing' || e.game.isRace) && !LEAGUE_BY_KEY[e.game.league]?.noGamePage && (past ? e.game.state === 'post' : e.game.state !== 'post'));
     pool.sort((a, b) => (b.game.state === 'in') - (a.game.state === 'in') || (past ? b.rating.value - a.rating.value : rankScore(day, b.game) - rankScore(day, a.game)));
-    const picks = pool.slice(0, 3);
+    const picks = arrange('picks', pool).slice(0, 3);
     if (picks.length >= 2 && shown.length >= 4) {
-      listEl.append(sectionHeader(past ? 'Best of the day' : 'Top picks', `${picks.length} games · swipe`), picksCarousel(picks, { keep: picksKeep }));
+      put(sectionHeader(past ? 'Best of the day' : 'Top picks', `${picks.length} games · swipe`), `picks-h${past}${picks.length}`);
+      const el = picksEl(picks);
+      put(el, picksCache.sig);
     }
+    const rowsCard = (name, list) => {
+      const els = list.map((e) => row(e, showLeague));
+      put(h('div', { class: 'card list' }, els), `${name}:${list.map((e) => rowCache.get(e.game.key).sig).join('~')}`);
+    };
     const favs = pin ? shown.filter((e) => e.fav) : [];
     const rest = shown.filter((e) => !pin || !e.fav);
     const live = rest.filter((e) => e.game.state === 'in');
@@ -230,13 +293,13 @@ export function homeView(root, params = {}) {
 
     if (favs.length) {
       favs.sort((a, b) => order(a.game) - order(b.game) || new Date(a.game.start) - new Date(b.game.start));
-      listEl.append(sectionHeader('Favorites', `${favs.length} game${favs.length > 1 ? 's' : ''}`),
-        h('div', { class: 'card list' }, favs.map((e) => row(e, showLeague))));
+      put(sectionHeader('Favorites', `${favs.length} game${favs.length > 1 ? 's' : ''}`), `fav-h${favs.length}`);
+      rowsCard('favs', favs);
     }
     if (live.length) {
       live.sort((a, b) => rankScore(day, b.game) - rankScore(day, a.game));
-      listEl.append(sectionHeader('Live now', `${live.length}`, { live: true }),
-        h('div', { class: 'card list' }, live.map((e) => row(e, showLeague))));
+      put(sectionHeader('Live now', `${live.length}`, { live: true }), `live-h${live.length}`);
+      rowsCard('live', arrange('live', live));
     }
     if (others.length) {
       // Watch Priority (rating + favorites + star power + services), or game time: coming up soonest first.
@@ -244,19 +307,21 @@ export function homeView(root, params = {}) {
       else others.sort((a, b) => rankScore(day, b.game) - rankScore(day, a.game) || new Date(a.game.start) - new Date(b.game.start));
       // The strip already says Results / Schedule, so the list heading doesn't repeat it.
       const title = past ? 'All results' : live.length || favs.length || picks.length >= 2 ? 'All games' : 'Games';
-      listEl.append(sectionHeader(title, sortSwitch()),
-        h('div', { class: 'card list' }, others.map((e) => row(e, showLeague))));
+      put(sectionHeader(title, sortSwitch()), `others-h${title}${sortBy}`);
+      rowsCard('others', sortBy === 'time' ? others : arrange('others', others));
     }
     if (!favs.length && !live.length && !others.length) {
-      listEl.append(h('div', { class: 'empty' }, h('div', { class: 'big' }, `No ${LEAGUE_BY_KEY[filter]?.short || ''} games`), 'Pick another league or day.'));
+      put(h('div', { class: 'empty' }, h('div', { class: 'big' }, `No ${LEAGUE_BY_KEY[filter]?.short || ''} games`), 'Pick another league or day.'), `none${filter}`);
     }
     if (hidden) {
-      listEl.append(h('div', { class: 'hidden-note' },
-        h('span', null, `${hidden} game${hidden === 1 ? '' : 's'} hidden: not on your services`), showHidden()));
+      put(h('div', { class: 'hidden-note' },
+        h('span', null, `${hidden} game${hidden === 1 ? '' : 's'} hidden: not on your services`), showHidden()), `hidden${hidden}`);
     }
+    return done();
   }
 
   async function refresh(force) {
+    if (force) held.clear();
     refreshBtn.classList.add('spin');
     try {
       if (dateKey < todayKey()) await prefetchPublishedRatings(dateKey);
@@ -302,12 +367,13 @@ export function homeView(root, params = {}) {
   };
   document.addEventListener('visibilitychange', onVisible);
 
-  const unsub = subscribe((k) => { if (k === dateKey) render(); });
+  const unsub = subscribe((k) => { if (k === dateKey) scheduleRender(); });
   render();
   refresh(false);
 
   return () => {
     unsub();
+    clearTimeout(renderTimer);
     clearInterval(timer);
     document.removeEventListener('visibilitychange', onVisible);
     window.removeEventListener('touchstart', onStart);

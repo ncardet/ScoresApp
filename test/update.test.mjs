@@ -170,3 +170,90 @@ test('in the browser: only <main> scrolls, so the tab bar stays put on an iPhone
     server.close();
   }
 });
+
+// ---------- v1.1: no "Not on your services" without services; calmer load ----------
+import { whereToWatch, cantWatch } from '../site/js/core/watch.js';
+import { holdOrder } from '../site/js/core/order.js';
+import { moduleGraph } from '../scripts/precache.mjs';
+
+test('no services on: where-to-watch says nothing (no "Not on your services")', () => {
+  const g = { league: 'ligue1', broadcasts: [{ name: 'beIN Sports', market: 'national' }] };
+  const w = whereToWatch(g.broadcasts, [], g.league);
+  assert.equal(w.status, 'unknown');
+  assert.equal(w.label, '');
+  assert.equal(whereToWatch([{ name: 'KCAL', market: 'home' }], [], 'nba').label, '', 'nor "(local TV)"');
+  assert.equal(cantWatch(g, []), false);
+  assert.equal(onYourServices(g, []), false);
+  assert.equal(whereToWatch(g.broadcasts, ['Peacock'], g.league).label, 'Not on your services', 'still shown with a service on');
+});
+
+test('holdOrder: seen rows keep their order, new rows go in at their ranked spot', () => {
+  const e = (k) => ({ game: { key: k } });
+  const fresh = ['c', 'x', 'a', 'b'].map(e);
+  const held = new Map([['a', 0], ['b', 1], ['c', 2]]);
+  assert.deepEqual(holdOrder(fresh, held).map((x) => x.game.key), ['a', 'x', 'b', 'c']);
+  assert.deepEqual(holdOrder(fresh, new Map()).map((x) => x.game.key), ['c', 'x', 'a', 'b']);
+});
+
+test('index.html modulepreloads every module app.js reaches', async () => {
+  const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
+  const listed = [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(listed, await moduleGraph(), 'run node scripts/precache.mjs');
+  assert.ok(listed.includes('js/ui/home.js') && listed.includes('js/core/calendar.js'));
+});
+
+/** A minimal ESPN scoreboard: `n` upcoming games for a league, all on beIN Sports. */
+function fakeScoreboard(slug, n, date) {
+  const team = (id) => ({ id: String(id), abbreviation: `T${id}`, displayName: `Team ${slug} ${id}`, shortDisplayName: `${slug.slice(-6)} ${id}`, name: `T${id}`, location: 'X', logo: '' });
+  return {
+    events: Array.from({ length: n }, (_, i) => ({
+      id: `${slug.replace(/\W/g, '')}${i}`, date: `${date}T${String(18 + i).padStart(2, '0')}:00Z`, name: 'A at B', shortName: 'A @ B',
+      status: { type: { state: 'pre', completed: false, detail: 'Sat', shortDetail: 'Sat' } },
+      competitions: [{
+        id: `${i}`, date: `${date}T${String(18 + i).padStart(2, '0')}:00Z`, neutralSite: false,
+        status: { type: { state: 'pre', completed: false, detail: 'Sat', shortDetail: 'Sat' } },
+        competitors: [{ homeAway: 'home', team: team(2 * i + 1), score: '0' }, { homeAway: 'away', team: team(2 * i + 2), score: '0' }],
+        broadcasts: [{ market: 'national', names: ['beIN Sports'] }],
+      }],
+    })),
+  };
+}
+
+test('in the browser: Today fills in one step, holds its order and hides the label with no services', { skip: !playwright && 'Playwright not installed' }, async (t) => {
+  let browser;
+  try { browser = await playwright.chromium.launch(); } catch { t.skip('Chromium not installed'); return; }
+  const server = await serveSite();
+  try {
+    const ctx = await browser.newContext({ ...playwright.devices['iPhone 15'], serviceWorkers: 'block' });
+    // Every service off on this phone.
+    const { MY_SERVICES } = await import('../site/config/services.js');
+    await ctx.addInitScript((known) => { try { localStorage.setItem('sideline.settings.v1', JSON.stringify({ services: [], servicesKnown: known })); } catch { /* ignore */ } }, MY_SERVICES);
+    let n = 0;
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
+      const url = route.request().url();
+      const m = url.match(/sports\/([a-z-]+\/[a-z0-9.-]+)\/scoreboard\?.*dates=(\d{4})(\d{2})(\d{2})/);
+      if (!m) return route.abort();
+      // Scoreboards straggle in over ~0.9 s, as on a phone.
+      await new Promise((r) => setTimeout(r, 60 + ((n++ * 37) % 900)));
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(fakeScoreboard(m[1], 2, `${m[2]}-${m[3]}-${m[4]}`)) });
+    });
+    await ctx.addInitScript(() => {
+      window.__writes = 0;
+      const mo = new MutationObserver(() => { window.__writes++; });
+      const hook = () => { const l = document.querySelector('.home-list'); if (l) mo.observe(l, { childList: true }); else requestAnimationFrame(hook); };
+      requestAnimationFrame(hook);
+    });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${server.address().port}/#/`);
+    await page.waitForFunction(() => document.querySelectorAll('.home-list .game-row').length >= 10, null, { timeout: 15000 });
+    await page.waitForTimeout(2500);
+    const writes = await page.evaluate(() => window.__writes);
+    assert.ok(writes <= 6, `list written ${writes} times while loading (was dozens)`);
+    const text = await page.$eval('.home-list', (e) => e.innerText);
+    assert.ok(!/not on your services/i.test(text), 'no "Not on your services" with every service off');
+    assert.equal(await page.$eval('.bar-actions .bar-btn[aria-label^="Only games"]', (b) => b.getAttribute('aria-disabled')), 'true');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+});

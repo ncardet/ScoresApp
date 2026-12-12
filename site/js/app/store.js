@@ -19,6 +19,7 @@ import { summaryIsAhead, summaryFresh } from '../core/freshness.js';
 
 const LIVE_DETAIL_TTL = 55 * 1000;
 const DETAIL_CONCURRENCY = 4;
+const GATHER_MS = 1200; // scoreboards arriving within this window of a load are shown together
 const DETAIL_CACHE = 12;
 const SNAPSHOT_DAYS = 5;
 export const FAVORITE_BOOST = 5; // Watch Priority bonus (config/prediction.json priority.favorite)
@@ -138,7 +139,7 @@ export { predictedFor };
 const finalKey = (game) => `rating:${game.key}:v${ENGINE_VERSION}`;
 
 /** Fill predicted ratings and cached finals; queue detail fetches for live/final games. */
-async function rateLeague(day, leagueKey) {
+async function rateLeague(day, leagueKey, { quiet = false } = {}) {
   const games = [...day.games.values()].filter((g) => g.league === leagueKey);
   for (const g of games) {
     const r = day.ratings.get(g.key) || { predicted: null, current: null };
@@ -155,7 +156,7 @@ async function rateLeague(day, leagueKey) {
     if (g.sport === 'tennis' && g.state !== 'pre' && !g.canceled) r.current = rateTennis(g);
     day.ratings.set(g.key, r);
   }
-  notify(day.dateKey);
+  if (!quiet) notify(day.dateKey);
 }
 
 function needsDetail(day, g) {
@@ -260,18 +261,41 @@ export async function loadDay(dateKey, { force = false } = {}) {
   if (!force && day.fetchedAt && Date.now() - day.fetchedAt < 20 * 1000 && !day.snapshotAt) return undefined;
   const run = (async () => {
     const leagues = enabledLeagues();
-    await Promise.all(leagues.map(async (lg) => {
-      try {
-        const res = await ADAPTERS[lg.key].scoreboard(dateKey, { favoriteTeamIds: favoriteTeamIds(lg.key), persist: true });
+    // Scoreboards that arrive within the gather window are applied together and announced once,
+    // so the list fills in one step instead of league by league (and a saved list on screen stays
+    // put until then). A league slower than the window shows up when it arrives.
+    let gathering = true;
+    const held = [];
+    const apply = async ({ lg, res, err }, quiet) => {
+      if (res) {
         for (const [k, g] of day.games) if (g.league === lg.key) day.games.delete(k);
         for (const g of res.games) day.games.set(g.key, g);
         day.leagues.set(lg.key, { at: res.at, stale: !!res.stale, error: null, count: res.games.length });
-      } catch (e) {
+      } else {
         const prev = day.leagues.get(lg.key);
-        day.leagues.set(lg.key, { ...(prev || {}), error: String(e?.message || e), stale: true });
+        day.leagues.set(lg.key, { ...(prev || {}), error: String(err?.message || err), stale: true });
       }
-      await rateLeague(day, lg.key);
+      await rateLeague(day, lg.key, { quiet });
+    };
+    const release = async () => {
+      if (!gathering) return;
+      gathering = false;
+      for (const item of held.splice(0)) await apply(item, true);
+      notify(dateKey);
+    };
+    const timer = setTimeout(release, GATHER_MS);
+    await Promise.all(leagues.map(async (lg) => {
+      let item;
+      try {
+        item = { lg, res: await ADAPTERS[lg.key].scoreboard(dateKey, { favoriteTeamIds: favoriteTeamIds(lg.key), persist: true }) };
+      } catch (err) {
+        item = { lg, err };
+      }
+      if (gathering) held.push(item);
+      else await apply(item, false);
     }));
+    clearTimeout(timer);
+    await release();
     // Drop games from leagues the user has hidden since the snapshot.
     const enabled = new Set(leagues.map((l) => l.key));
     for (const [k, g] of day.games) if (!enabled.has(g.league)) day.games.delete(k);

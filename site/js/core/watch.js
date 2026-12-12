@@ -53,7 +53,9 @@ export function unmappedNetworks(broadcasts) {
  */
 export function whereToWatch(broadcasts, myServices, league = '') {
   const list = (broadcasts || []).filter((b) => b?.name);
-  if (!list.length) return { status: 'unknown', options: [], label: '', short: '' };
+  // No broadcaster listed, or no services switched on (then "Not on your services" would be on
+  // every game and mean nothing): show nothing.
+  if (!list.length || !myServices?.length) return { status: 'unknown', options: [], label: '', short: '' };
   const options = [];
   for (const b of list) {
     let network = canonicalNetwork(b.name);

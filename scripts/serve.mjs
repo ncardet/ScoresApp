@@ -4,7 +4,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { writePrecache } from './precache.mjs';
+import { writePrecache, writeModulePreloads } from './precache.mjs';
 
 const ROOT = new URL('../site/', import.meta.url).pathname;
 const PORT = +(process.argv[2] || process.env.PORT || 8080);
@@ -15,6 +15,7 @@ const TYPES = {
 };
 
 await writePrecache();
+await writeModulePreloads();
 
 createServer(async (req, res) => {
   try {
