@@ -252,6 +252,20 @@ test('in the browser: Today fills in one step, holds its order and hides the lab
     const text = await page.$eval('.home-list', (e) => e.innerText);
     assert.ok(!/not on your services/i.test(text), 'no "Not on your services" with every service off');
     assert.equal(await page.$eval('.bar-actions .bar-btn[aria-label^="Only games"]', (b) => b.getAttribute('aria-disabled')), 'true');
+
+    // Regression (v1.1): going to a game and back emptied the list, on All and on every league chip.
+    const rows = () => page.$$eval('.home-list .game-row', (r) => r.length);
+    for (const chip of ['All', 'EPL']) {
+      await page.click(`.chips .chip:has-text("${chip}")`);
+      await page.waitForTimeout(300);
+      const before = await rows();
+      assert.ok(before > 0, `${chip}: rows shown`);
+      await page.click('.home-list a.game-row');
+      await page.waitForTimeout(500);
+      await page.goBack();
+      await page.waitForTimeout(1500);
+      assert.equal(await rows(), before, `${chip}: same rows after coming back from a game`);
+    }
   } finally {
     await browser.close();
     server.close();

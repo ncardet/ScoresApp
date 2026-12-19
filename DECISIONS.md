@@ -821,3 +821,9 @@ Five changes, now that the app isn't limited to the services I used to pay for.
     to 1.7 s) and reorders once; a repeat open shows the finished list by 0.4 s and then holds
     still. The list is written 3–5 times while loading instead of dozens; a browser test keeps it
     under 7.
+- **Fix (v1.2): lists emptied after coming back from a game.** The skip-unchanged-redraw step built
+  the new list first and compared afterwards. Building it put the cached, on-screen rows into a
+  new card, and a DOM node can only be in one place, so they were moved out of the visible list;
+  when nothing had changed the new card was thrown away and the visible card was left empty. Coming
+  back from a game redraws the same list, so it hit every league chip (and All). Row cards are now
+  built only when the list is actually redrawn; `test/update.test.mjs` goes to a game and back.

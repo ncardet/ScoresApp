@@ -216,7 +216,7 @@ export function homeView(root, params = {}) {
     const { nodes, sig } = renderList();
     if (sig !== listSig) {
       listSig = sig;
-      fill(listEl, nodes);
+      fill(listEl, nodes.map((n) => (typeof n === 'function' ? n() : n)));
       // FLIP: rows that moved slide from where they were.
       if (!reduceMotion() && before.size) {
         const vh = window.innerHeight || 800;
@@ -284,7 +284,9 @@ export function homeView(root, params = {}) {
     }
     const rowsCard = (name, list) => {
       const els = list.map((e) => row(e, showLeague));
-      put(h('div', { class: 'card list' }, els), `${name}:${list.map((e) => rowCache.get(e.game.key).sig).join('~')}`);
+      // Built only if the list is actually redrawn: putting the (cached, on-screen) rows into a new
+      // card moves them out of the visible one, so building it for a skipped redraw emptied the list.
+      put(() => h('div', { class: 'card list' }, els), `${name}:${list.map((e) => rowCache.get(e.game.key).sig).join('~')}`);
     };
     const favs = pin ? shown.filter((e) => e.fav) : [];
     const rest = shown.filter((e) => !pin || !e.fav);
