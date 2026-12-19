@@ -1,43 +1,47 @@
-# Sideline brief — Friday, December 18
+# Sideline brief — Saturday, December 19
 
-_Generated 2026-12-18 9:53 AM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
+_Generated 2026-12-19 9:17 AM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
 
 ## Today's top games
 
-1. **55 OK** (likely 43–66 · 3% chance of Great) · NBA · Warriors at Raptors · 4:00 PM PT · Prime Video
-   Coin-flip line (GS −2.5)
-2. **56 OK** (likely 45–67 · 4% chance of Great) · CFB · Indiana at BYU · 5:00 PM PT · ESPN (YouTube TV)
-   Coin-flip line (IU −1.5) · Both ranked in the AP top 10 · College Football Playoff
-3. **53 OK** (likely 41–65 · 4% chance of Great) · NHL · Predators at Rangers · 4:00 PM PT · ESPN+ (YouTube TV)
-   Toss-up (NSH 51%)
-4. **53 OK** (likely 41–65 · 4% chance of Great) · NHL · Hurricanes at Avalanche · 6:00 PM PT · ESPN+ (YouTube TV)
-   Toss-up (CAR 52%)
-5. **53 OK** (likely 42–63 · 3% chance of Great) · WCBB · Baylor at Tennessee · 3:00 PM PT · ESPN2 (YouTube TV)
-   Coin-flip line (TENN −1.5)
+1. **53 OK** (likely 42–65 · 3% chance of Great) · ★ NBA · Lakers at Nuggets · 6:00 PM PT · NBA TV (YouTube TV)
+   Close line (DEN −5.5)
+2. **52 OK** (likely 40–63 · 3% chance of Great) · ★ EPL · Liverpool vs Spurs · 9:30 AM PT · NBC (YouTube TV, Peacock)
+   Goals expected (over/under 3.5)
+3. **53 OK** (likely 41–65 · 4% chance of Great) · ★ NHL · Kings at Blue Jackets · 4:00 PM PT · ESPN+ (YouTube TV)
+   Toss-up (CBJ 51%)
+4. **53 OK** (likely 43–64 · 3% chance of Great) · ★ WCBB · USC at Notre Dame · 8:00 PM PT · ESPN (YouTube TV)
+   Both ranked in the AP top 10 · Close line (USC −4.5)
+5. **53 OK** (likely 41–65 · 4% chance of Great) · NHL · Mammoth at Oilers · 12:30 PM PT · ESPN+ (YouTube TV)
+   Toss-up (EDM 52%)
 
 ## Favorites today
 
-- ★ Los Angeles Lakers · NBA · Lakers at Timberwolves · 5:00 PM PT · Not on your services (local TV) · predicted 53 (likely 41–64)
+- ★ Liverpool · EPL · Liverpool vs Spurs · 9:30 AM PT · NBC (YouTube TV, Peacock) · predicted 52 (likely 40–63)
+- ★ USC Trojans (men) · MCBB · Jacksonville at USC · 1:30 PM PT · Peacock · predicted 33 (likely 22–44)
+- ★ LA Kings · NHL · Kings at Blue Jackets · 4:00 PM PT · ESPN+ (YouTube TV) · predicted 53 (likely 41–65)
+- ★ Los Angeles Lakers · NBA · Lakers at Nuggets · 6:00 PM PT · NBA TV (YouTube TV) · predicted 53 (likely 42–65)
+- ★ USC Trojans (women) · WCBB · USC at Notre Dame · 8:00 PM PT · ESPN (YouTube TV) · predicted 53 (likely 43–64)
 
 ## Sleeper
 
-NHL · Canadiens at Sabres · 4:30 PM PT · ESPN+ (YouTube TV): 4% chance of Great (predicted 53, likely 41–65). Toss-up (MTL 53%).
+ERE · Fortuna vs Sparta · 9:45 AM PT · No TV listing: 5% chance of Great (predicted 54, likely 42–66). Evenly matched (win chances within 15%).
 
 ## Skip
 
-MCBB · Missouri at Indiana · 2:30 PM PT: Indiana −8.5: blowout risk (predicted 43, 69% chance of Dull).
+MCBB · Jacksonville at USC · 1:30 PM PT: USC −27.5: blowout risk (predicted 33, 96% chance of Dull).
 
-## Worth a replay (Thursday, December 17)
+## Worth a replay (Friday, December 18)
 
-1. **83 Good** (final) · UECL · Ajax vs Getafe · Ajax 1, Getafe 2
-   Decided in the final moments · Winner in the 87' · Red card
-2. **77 Good** (final) · NHL · Flames at Lightning · Flames 3, Lightning 4 (OT)
+1. **85 Great** (final) · WCBB · Baylor at Tennessee · Baylor 86, Tennessee 88
+   Decided in the final moments · Go-ahead score in the final seconds · One play swung it 49%
+2. **81 Good** (final) · NHL · Canadiens at Sabres · Canadiens 3, Sabres 4 (OT)
    Overtime · One play swung it 48% · Close for much of the 3rd period
-3. **76 Good** (final) · NHL · Kings at Penguins · Kings 3, Penguins 2 (OT)
+3. **77 Good** (final) · NHL · Hurricanes at Avalanche · Hurricanes 4, Avalanche 3 (OT)
    Overtime · One play swung it 52% · 3rd period within a goal
-4. **73 Good** (final) · UECL · Red Star vs Trabzonspor · Red Star 2, Trabzonspor 1
-   Decided in the final moments · Red card · One play swung it 46%
-5. **71 Good** (final) · NBA · Mavericks at 76ers · Mavericks 108, 76ers 111
-   Decided in the final moments · One play swung it 36% · 4th quarter within one possession
+4. **76 Good** (final) · NBA · Bulls at Spurs · Bulls 111, Spurs 107
+   Decided in the final moments · One play swung it 35% · Came back from 8 points down
+5. **74 Good** (final) · NHL · Kraken at Penguins · Kraken 4, Penguins 5 (OT)
+   Overtime · One play swung it 48% · 3rd period within a goal
 
 Open the app: https://ncardet.github.io/ScoresApp/
