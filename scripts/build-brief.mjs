@@ -25,7 +25,7 @@ import { mergeUnmapped } from './lib/unmapped.mjs';
 import { MY_SERVICES, FREE_YOUTUBE } from '../site/config/services.js';
 import FAVORITES from '../site/config/favorites.js';
 import CFG from '../site/config/prediction.json' with { type: 'json' };
-import { getCalibration, predict, rate, ENGINE_VERSION } from '../site/js/rating/index.js';
+import { getCalibration, predict, rate, engineVersion, prepareModel } from '../site/js/rating/index.js';
 import { watchPriority, PREDICTION_VERSION } from '../site/js/predict/index.js';
 
 export const SCHEMA_VERSION = 2;
@@ -170,7 +170,9 @@ async function predicted(g, preds) {
 async function current(g, preds, errors) {
   try {
     const detail = await ADAPTERS[g.league].summary(g, { standings: true });
-    const cal = await getCalibration(g.league);
+    // Ratings use the app's default excitement model (v2), so the app can reuse them.
+    await prepareModel(g.league, 'v2');
+    const cal = await getCalibration(g.league, 'v2');
     return rate(detail, cal, { predicted: await predicted(g, preds) });
   } catch (e) {
     errors.push(`${g.key}: ${e.message}`);
@@ -372,7 +374,7 @@ async function main() {
     date: today,
     replay_date: yesterday,
     scheduled: !FORCE,
-    engine_version: ENGINE_VERSION,
+    engine_version: engineVersion('v2'),
     prediction_version: PREDICTION_VERSION,
     predictions_date: preds.data?.date ?? null,
     app_url: SITE_URL || null,
@@ -392,7 +394,7 @@ async function main() {
   await writeFile(`${OUT}/brief.md`, markdown(brief));
   // Yesterday's final ratings, so the app can show them without re-fetching every game.
   const ratings = Object.fromEntries(yRated.map(({ g, r }) => [g.key, { ...r, curve: undefined, wp: undefined, scores: undefined }]));
-  await writeFile(`${OUT}/ratings/${yesterday}.json`, JSON.stringify({ date: yesterday, engine: ENGINE_VERSION, ratings }));
+  await writeFile(`${OUT}/ratings/${yesterday}.json`, JSON.stringify({ date: yesterday, engine: engineVersion('v2'), ratings }));
   await pruneRatings(`${OUT}/ratings`);
   // Broadcasters the services config doesn't map yet (new local channels, YouTube channels).
   let unmappedPrev = null;

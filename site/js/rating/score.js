@@ -28,25 +28,25 @@ export const sportOf = (league) => LEAGUE_BY_KEY[league]?.sport || 'football';
  * probability was below the lock level (a held lead still in doubt), the latter capped at the
  * end of regulation.
  */
-export function finishTau(b) {
-  const F = RATING.finish;
+export function finishTau(b, R = RATING) {
+  const F = R.finish;
   const i = LOCK_LEVELS.indexOf(F.wpLock);
   const held = Array.isArray(b.fw) && i >= 0 ? Math.min(1, b.fw[i] ?? 0) * (F.heldCredit ?? 1) : 0;
   return Math.max(b.ft ?? 0, held);
 }
 
 /** Raw components (0..1 except swing and pace, which are scaled per league) from base measurements. */
-export function componentsFrom(b, league) {
+export function componentsFrom(b, league, R = RATING) {
   const sport = sportOf(league);
-  const k = RATING.lateK[sport] ?? 2.5;
+  const k = R.lateK[sport] ?? 2.5;
   const swb = b.swb || new Array(11).fill(0);
   return {
     swing: swingFromBins(swb, b.el ?? 1, k),
-    maxSwing: maxSwingScore(maxSwingFromBins(b.mxb || [], k), b.su || 0),
-    comeback: comebackScore(b.mw ?? 0.5, b.mt ?? 1),
+    maxSwing: maxSwingScore(maxSwingFromBins(b.mxb || [], k), b.su || 0, R),
+    comeback: comebackScore(b.mw ?? 0.5, b.mt ?? 1, R),
     closeness: b.cl ?? 0,
-    finish: finishScore(finishTau(b), b.ff),
-    leadChanges: lateLeadChangeScore(b.ll ?? 0),
+    finish: finishScore(finishTau(b, R), b.ff, R),
+    leadChanges: lateLeadChangeScore(b.ll ?? 0, R),
     pace: b.pc ?? 0,
     quality: b.q ?? 0.5,
   };
@@ -66,8 +66,8 @@ export function normalize(c, scales = {}) {
   };
 }
 
-export function weightsFor(league) {
-  return RATING.weightsBySport[sportOf(league)] || RATING.weightsBySport.football;
+export function weightsFor(league, R = RATING) {
+  return R.weightsBySport[sportOf(league)] || R.weightsBySport.football;
 }
 
 /** Components that lift the in-game composite instead of adding to it. */
@@ -92,8 +92,8 @@ export function composite(norm, weights) {
 }
 
 /** Overtime bonus in rating points, scaled by how rare extra time is in the sport. */
-export function overtimeBonus(b, league) {
-  const O = RATING.overtime;
+export function overtimeBonus(b, league, R = RATING) {
+  const O = R.overtime;
   const sport = sportOf(league);
   const rare = (p) => Math.min(O.cap, O.perLn * Math.log(1 / p));
   let pts = 0;
@@ -112,16 +112,16 @@ export function overtimeBonus(b, league) {
 }
 
 /** Upset bonus: the winner (leader) was a clear underdog and the game stayed close. */
-export function upsetBonus(b) {
+export function upsetBonus(b, R = RATING) {
   if (b.pp == null || !(b.os || b.ot || b.inn)) return 0;
-  const U = RATING.upset;
+  const U = R.upset;
   return U.max * clamp01((U.from - b.pp) / U.span);
 }
 
-export function bonusFrom(b, league) {
-  const ot = overtimeBonus(b, league);
-  const upset = upsetBonus(b);
-  const novelty = b.np || 0;
+export function bonusFrom(b, league, R = RATING) {
+  const ot = overtimeBonus(b, league, R);
+  const upset = upsetBonus(b, R);
+  const novelty = Math.min(R.noveltyCap ?? 8, b.np || 0);
   return { ot, upset, novelty, total: ot + upset + novelty };
 }
 
@@ -131,8 +131,8 @@ export function applyStakes(v, m = 1) {
 }
 
 /** Percentile within the league's past games -> 52 + 17.5 z. */
-export function percentileToRating(p) {
-  const C = RATING.calibration;
+export function percentileToRating(p, R = RATING) {
+  const C = R.calibration;
   const z = invNorm(Math.min(C.pMax, Math.max(C.pMin, p)));
   return C.median + C.sd * z;
 }

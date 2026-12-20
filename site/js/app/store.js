@@ -8,7 +8,7 @@
 
 import { ADAPTERS } from '../adapters/index.js';
 import { getJson } from '../adapters/espn/client.js';
-import { getCalibration, predict, rate, ENGINE_VERSION } from '../rating/index.js';
+import { getCalibration, predict, rate, engineVersion, currentModel, prepareModel } from '../rating/index.js';
 import { rateTennis, predictedTennis } from '../rating/tennis.js';
 import { watchPriority } from '../predict/index.js';
 import { kvGet, kvSet, kvKeys, kvDel } from '../core/kv.js';
@@ -136,7 +136,13 @@ async function predictedFor(game) {
 
 export { predictedFor };
 
-const finalKey = (game) => `rating:${game.key}:v${ENGINE_VERSION}`;
+const finalKey = (game) => `rating:${game.key}:v${engineVersion()}`;
+
+/** Calibration for the active excitement model, with its tables loaded. */
+async function ratingCalibration(league) {
+  await prepareModel(league);
+  return getCalibration(league, currentModel());
+}
 
 /** Fill predicted ratings and cached finals; queue detail fetches for live/final games. */
 async function rateLeague(day, leagueKey, { quiet = false } = {}) {
@@ -212,7 +218,7 @@ async function rateFromDetail(day, key) {
   if (!game) return;
   const detail = await loadDetail(game);
   const r = day.ratings.get(key) || { predicted: null, current: null };
-  const cal = await getCalibration(game.league);
+  const cal = await ratingCalibration(game.league);
   const rating = rate(detail, cal, { predicted: r.predicted });
   // The summary can be ahead of the scoreboard (the game just ended), never behind it: a game only
   // moves forward, so an older live copy can't put a finished game back on the clock.
@@ -405,7 +411,7 @@ export async function findGame(league, id, { eventId } = {}) {
 
 /** Rating for the game page (uses the day state when present). */
 export async function ratingForGame(game, detail, day) {
-  const cal = await getCalibration(game.league);
+  const cal = await ratingCalibration(game.league);
   const r = day?.ratings.get(game.key) || { predicted: null, current: null };
   if (!r.predicted) r.predicted = await predictedFor(game).catch(() => null);
   let current = r.current;
@@ -436,9 +442,9 @@ export async function prefetchPublishedRatings(dateKey) {
     const res = await getJson(new URL(`../../data/ratings/${dateKey}.json`, import.meta.url).href, { timeout: 4000, retries: 0 });
     const day = getDay(dateKey);
     for (const [key, rating] of Object.entries(res.json?.ratings || {})) {
-      if (rating?.engine !== ENGINE_VERSION) continue;
+      if (String(rating?.engine) !== engineVersion()) continue;
       const r = day.ratings.get(key) || { predicted: null, current: null };
-      if (!r.current) { r.current = rating; day.ratings.set(key, r); kvSet(`rating:${key}:v${ENGINE_VERSION}`, rating).catch(() => {}); }
+      if (!r.current) { r.current = rating; day.ratings.set(key, r); kvSet(`rating:${key}:v${engineVersion()}`, rating).catch(() => {}); }
     }
     notify(dateKey);
   } catch { /* not published for this date */ }

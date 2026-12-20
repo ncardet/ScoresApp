@@ -241,7 +241,7 @@ function modelPoints(detail, scores, progress, final, game, preProb) {
  * @returns {{points: {t:number, wp:number, hs:number, as:number}[], scores: object[], progress: number,
  *   final: boolean, source: 'espn'|'model', league: string, sport: string, preProb: number|null}}
  */
-export function buildTimeline(detail) {
+export function buildTimeline(detail, opts = {}) {
   const game = detail.game;
   const lg = LEAGUE_BY_KEY[game.league];
   const final = game.state === 'post' && !game.canceled;
@@ -249,14 +249,16 @@ export function buildTimeline(detail) {
   const lastT = maxT(detail, scores, game);
   let progress;
   if (final) progress = Math.max(1, lastT);
-  else if (game.state === 'in') progress = Math.max(lastT, Math.min(progressFromStatus(game), lastT + 0.05));
+  else if (game.state === 'in') progress = detail.progressOverride ?? Math.max(lastT, Math.min(progressFromStatus(game), lastT + 0.05));
   else progress = 0;
 
   const preProb = pregameHomeProb(detail);
-  const useEspn = detail.wp && detail.wp.length >= 10;
-  const raw = useEspn
+  // A model can supply its own win-probability source (v2: the MLB win-expectancy table).
+  const alt = opts.points ? opts.points(detail, { scores, progress, final, game, preProb, result: final ? homeResult(game, scores) : null }) : null;
+  const useEspn = !alt && detail.wp && detail.wp.length >= 10;
+  const raw = alt || (useEspn
     ? espnPoints(detail, scores, progress, final, game)
-    : modelPoints(detail, scores, progress, final, game, preProb);
+    : modelPoints(detail, scores, progress, final, game, preProb));
   const points = raw.map((pt) => {
     const s = scoreAt(scores, pt.t);
     return { t: pt.t, wp: pt.wp, hs: s.hs, as: s.as };
@@ -266,7 +268,7 @@ export function buildTimeline(detail) {
     scores,
     progress,
     final,
-    source: useEspn ? 'espn' : 'model',
+    source: alt ? (opts.source || 'alt') : useEspn ? 'espn' : 'model',
     league: lg.key,
     sport: lg.sport,
     preProb: preProb ?? (points[0]?.wp ?? null),

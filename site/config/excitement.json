@@ -1,0 +1,117 @@
+{
+  "_about": "Excitement model v2: every weight and threshold. Read by site/js/rating/v2/. Final = banked (B) alone; live = B + suspense (S) + pressure (P). See DECISIONS.md 'Excitement model v2'.",
+  "model": "v2",
+  "version": 6,
+  "ownCalibration": ["mlb"],
+
+  "final": {
+    "_weights": "V swing, M maxSwing, C comeback, T closeness, F finish, L leadChanges, Q quality+pace (a lift, never subtracts). Rows re-normalised in code.",
+    "weightsBySport": {
+      "football":   { "swing": 0.20, "maxSwing": 0.15, "comeback": 0.15, "closeness": 0.15, "finish": 0.20, "leadChanges": 0.10, "quality": 0.03, "pace": 0.02 },
+      "baseball":   { "swing": 0.15, "maxSwing": 0.25, "comeback": 0.15, "closeness": 0.10, "finish": 0.20, "leadChanges": 0.10, "quality": 0.03, "pace": 0.02 },
+      "basketball": { "swing": 0.20, "maxSwing": 0.15, "comeback": 0.15, "closeness": 0.15, "finish": 0.20, "leadChanges": 0.10, "quality": 0.03, "pace": 0.02 },
+      "hockey":     { "swing": 0.15, "maxSwing": 0.15, "comeback": 0.20, "closeness": 0.15, "finish": 0.20, "leadChanges": 0.10, "quality": 0.03, "pace": 0.02 },
+      "soccer":     { "swing": 0.15, "maxSwing": 0.20, "comeback": 0.15, "closeness": 0.15, "finish": 0.20, "leadChanges": 0.10, "quality": 0.03, "pace": 0.02 }
+    },
+    "lateK": { "football": 2.5, "basketball": 2.5, "baseball": 2.0, "hockey": 3.0, "soccer": 3.0 },
+    "maxSwing": { "full": 0.55, "power": 0.7, "minForSurprise": 0.15, "surpriseBits": 5, "surprisePower": 0.7 },
+    "comeback": { "floor": 0.005, "lateBase": 0.6 },
+    "finish": { "decay": 8, "flag": 0.1, "wpLock": 0.9, "heldCredit": 1 },
+    "lateLeadChanges": { "rate": 0.6, "tie": 0.5 },
+    "soccerCloseTrust": 0.35,
+    "calibration": { "median": 52, "sd": 17.5, "pMin": 0.002, "pMax": 0.998 },
+    "rerank": false,
+    "minCalibrationGames": 150,
+    "fallbackDistribution": { "median": 0.3, "spread": 0.3 },
+    "overtime": {
+      "rate": { "nfl": 0.06, "cfb": 0.07, "nba": 0.06, "wnba": 0.06, "mcbb": 0.06, "wcbb": 0.06, "mlb": 0.09, "nhl": 0.23 },
+      "perLn": 2.5, "cap": 10,
+      "extraInning": 1, "extraInningCap": 4,
+      "hockeyPlayoff": 6, "hockeyExtraOt": 2,
+      "soccerExtraTime": 6, "penalties": 4,
+      "suddenDeathRound": 1, "suddenDeathCap": 4
+    },
+    "upset": { "max": 8, "from": 0.45, "span": 0.3 },
+    "noveltyCap": 8,
+    "stakesTiers": { "regular": 1.0, "rivalry": 0, "playoff": 1.08, "elimination": 1.12, "semifinal": 1.15, "titleSeries": 1.18, "titleElimination": 1.18, "winnerTakeAll": 1.3 }
+  },
+
+  "live": {
+    "weights": { "banked": 0.50, "suspense": 0.35, "pressure": 0.15 },
+    "_pending": "Measures that can't be judged until the final whistle. Live, their share of B's weight moves to S.",
+    "pending": ["finish", "leadChanges"],
+    "pendingBonuses": ["ot", "upset"],
+    "pressureMaxPoints": 10,
+    "pressureNeutral": "core"
+  },
+
+  "suspense": {
+    "_leverage": "leverage(t): piecewise linear through these [t, value] points; any extra time uses extraTime.",
+    "leverage": [[0, 0.6], [0.75, 1.0], [0.95, 1.4], [1.0, 1.4]],
+    "extraTime": 1.5,
+    "drawScale": 1.5,
+    "nflPossessionBoost": 1.2,
+    "nflBoostMinutes": 4,
+    "mlbLeverage": { "addsFrom": 2, "perLi": 0.08, "maxAdd": 0.4, "reasonFrom": 4 },
+    "basketballClutch": { "margin": 5, "minutes": 5 },
+    "basketballVeryClose": { "margin": 3, "minutes": 1 },
+    "simulation": { "games": 4000, "seed": 7, "samplesPerGame": 24 },
+    "percentiles": null
+  },
+
+  "garbage": {
+    "_": "Lead at or beyond this: P = 0 and S capped at suspenseCap. Baseball counts only after the given inning.",
+    "lead": { "nba": 20, "mcbb": 15, "wcbb": 15, "wnba": 15, "nfl": 17, "cfb": 17, "hockey": 3, "soccer": 3, "baseball": 6 },
+    "baseballAfterInning": 7,
+    "suspenseCap": 10
+  },
+
+  "stakesSuspense": { "base": 0.9, "perM": 0.1 },
+
+  "pressure": {
+    "_": "Each signal adds points to P (0..100, capped). Window = share of regulation looked back on.",
+    "football": { "window": 0.1667, "opponentTerritory": 25, "redZone": 20, "redZoneTrips": 8, "fourthDown": 12, "turnover": 15 },
+    "basketball": { "window": 0.083, "run": 30, "runMin": 8, "leadChangeQuarter": 6, "foulTrouble": 15 },
+    "baseball": { "scoringPosition": 30, "basesLoaded": 50, "closer": 10 },
+    "hockey": { "window": 0.1667, "powerPlay": 45, "shotRate": 30 },
+    "soccer": { "window": 0.1667, "shot": 6, "shotOnTarget": 10, "corner": 4, "save": 6, "redCard": 10 },
+    "f1": { "closeCarsTop5": 15, "safetyCar": 35, "rain": 25 }
+  },
+
+  "nearMiss": {
+    "_": "A near-miss counts as this share of the swing it would have caused.",
+    "share": 0.5
+  },
+
+  "baseball": {
+    "_we": "Win expectancy by inning/half/outs/bases/run difference: data/mlb-win-expectancy.json (see DECISIONS.md for the source).",
+    "noHitterLiveAfter": 6
+  },
+
+  "hockey": {
+    "goalsPerTeam60": 3.0, "eloPer100": 0.12, "homeIce": 0.05, "ppRate": 2.5, "emptyNetMinutes": 2, "emptyNetTrail": 1.0, "emptyNetLead": 2.0,
+    "regularOt": { "minutes": 5, "rateScale": 0.85, "shootoutHome": 0.5 }
+  },
+
+  "soccer": { "redCardRate": 0.7, "homeAdvantage": 0.1, "goalsPerGame": 2.75 },
+
+  "f1": {
+    "leaderWp": { "secondsPerLapEdge": 0.35, "safetyCarPerLap": 0.006, "baseSd": 1.2 },
+    "suspense": { "gapSeconds": 2, "finalShare": 0.25 },
+    "bonus": { "marginSecond": 15, "marginQuarter": 25, "lateSc": 3, "lateScCap": 9, "titleSwing": 15 },
+    "lateLeadChangeShare": 0.2
+  },
+
+  "olympic": {
+    "_": "Timed finals (no live rating): score = 50 + 0.45 margin_score + trailed bonus + record bonus, then Olympic-final stakes.",
+    "mFloor": { "sprint": 0.005, "swim": 0.01 },
+    "weight": 0.45, "trailedAtLastSplit": 15,
+    "record": { "WR": 6, "OR": 3, "closest": 3, "cap": 8 },
+    "stakes": 1.3
+  },
+
+  "series": { "comebackFrom": 3, "comebackNovelty": 6 },
+
+  "bands": { "dull": 40, "ok": 65, "good": 85 },
+  "distributionTarget": { "dull": 0.25, "ok": 0.52, "good": 0.20, "great": 0.03 }
+}

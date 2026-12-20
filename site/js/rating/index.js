@@ -17,11 +17,29 @@ import { componentsFrom, normalize, composite, weightsFor, bonusFrom, applyStake
 import { inGameReasons, pickReasons, joinReasons } from './explain.js';
 import { measureF1, f1Reasons, f1Bonus, f1StakesTier } from './f1.js';
 import { predictGame, liveBlend } from '../predict/index.js';
+import { currentModel } from './model.js';
+import { rateTeamV2, MODEL_VERSION } from './v2/index.js';
+import { rateF1V2 } from './v2/f1.js';
 
 export { getCalibration, setCalibration, prepareCalibration } from './calibrate.js';
 export { componentsFrom } from './score.js';
 
 export const ENGINE_VERSION = RATING.version;
+export { currentModel, setModel, MODELS } from './model.js';
+
+/** Load what the active model needs before rating a league (v2: suspense table, MLB WE table). */
+export async function prepareModel(league, model = currentModel()) {
+  if (model !== 'v2') return;
+  const { loadSuspense } = await import('./v2/suspense.js');
+  const jobs = [loadSuspense()];
+  if (LEAGUE_BY_KEY[league]?.sport === 'baseball') jobs.push(import('./v2/mlbwe.js').then((m) => m.loadWinExpectancy()));
+  await Promise.all(jobs);
+}
+
+/** Version tag of the active model, used to key cached final ratings. */
+export function engineVersion(model = currentModel()) {
+  return model === 'v2' ? MODEL_VERSION : String(RATING.version);
+}
 
 /** Components shown as bars on the explanation sheet. */
 const SHOWN = ['finish', 'maxSwing', 'comeback', 'swing', 'closeness', 'leadChanges', 'quality', 'pace'];
@@ -40,7 +58,7 @@ function finish(state, value, reasons, extra = {}) {
     band: bandOf(v),
     reasons: picked.map(({ text, tone }) => ({ text, tone })),
     explain: joinReasons(picked),
-    engine: ENGINE_VERSION,
+    engine: extra.engine ?? engineVersion(),
     ...extra,
   };
 }
@@ -68,8 +86,8 @@ export function predict(game, cal, ctx = {}) {
 const r4 = (x) => (Number.isFinite(x) ? Math.round(x * 1e4) / 1e4 : x);
 
 /** Measure everything for a game detail (used by rate() and the backfill). */
-export function measure(detail) {
-  const tl = buildTimeline(detail);
+export function measure(detail, opts = {}) {
+  const tl = opts.timeline || buildTimeline(detail, opts.timelineOpts);
   const game = detail.game;
   const lg = LEAGUE_BY_KEY[game.league];
   const live = game.state === 'in';
@@ -192,8 +210,10 @@ function wpSeries(tl, max = 240) {
  */
 export function rate(detail, cal, opts = {}) {
   const game = detail.game;
-  if (game.sport === 'racing') return rateF1(detail, cal, opts);
+  const model = opts.model || cal?.model || currentModel();
+  if (game.sport === 'racing') return model === 'v2' ? rateF1V2(detail, cal, { ...opts, predict, finish, f1RatingFromRaw }) : rateF1(detail, cal, opts);
   if (game.state === 'pre' || game.canceled) return predict(game, cal);
+  if (model === 'v2') return rateV2(detail, cal, opts);
   const m = measure(detail);
   const r = ratingFromBase(m.base, cal, game.league);
   const inGame = r.value;
@@ -227,6 +247,28 @@ export function rate(detail, cal, opts = {}) {
   });
 }
 
+/** Excitement model v2 (see rating/v2/index.js). */
+function rateV2(detail, cal, opts) {
+  const game = detail.game;
+  const live = game.state === 'in';
+  const predicted = live ? (opts.predicted || predict(game, cal)) : null;
+  const r = rateTeamV2(detail, cal, { measure, predicted, end: opts.end, replay: opts.replay });
+  const tl = r.m.timeline;
+  if (live && Math.min(1, tl.progress) < 0.5) {
+    for (const x of predicted?.reasons || []) if (x.tone === '+') r.reasons.push({ ...x, score: 0.05 });
+  }
+  return finish(r.state, r.value, r.reasons, {
+    ...r.extra,
+    model: 'v2',
+    engine: MODEL_VERSION,
+    source: tl.source,
+    progress: +tl.progress.toFixed(3),
+    curve: excitementCurve(tl, cal?.scales?.swing),
+    wp: wpSeries(tl),
+    scores: tl.scores.map((s) => ({ t: +s.t.toFixed(4), hs: s.hs, as: s.as, side: s.side })),
+  });
+}
+
 // ---------- F1 ----------
 
 export function predictF1(game, cal, standings, ctx = {}) {
@@ -234,11 +276,11 @@ export function predictF1(game, cal, standings, ctx = {}) {
 }
 
 /** F1 rating from raw race measurements (shared with the backtest). */
-export function f1RatingFromRaw(rawM, cal, stakes) {
+export function f1RatingFromRaw(rawM, cal, stakes, R = RATING) {
   const norm = normalizeF1(rawM, cal?.scales || RATING.f1.scales);
   const raw = weighted(norm, RATING.f1.weights);
-  const bonus = f1Bonus(rawM);
-  const value = Math.max(0, Math.min(100, applyStakes(rerank(rawToRating(raw, cal) + bonus.total, cal), f1StakesTier(stakes))));
+  const bonus = f1Bonus(rawM, R);
+  const value = Math.max(0, Math.min(100, applyStakes(rerank(rawToRating(raw, cal, R) + bonus.total, cal, R), f1StakesTier(stakes))));
   return { value, norm, raw, bonus };
 }
 

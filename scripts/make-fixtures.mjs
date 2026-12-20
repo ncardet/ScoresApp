@@ -44,6 +44,8 @@ function trimPlay(p) {
     scoringPlay: p.scoringPlay, scoreValue: p.scoreValue, shootingPlay: p.shootingPlay,
     team: p.team && { id: p.team.id }, outs: p.outs, strength: p.strength && { abbreviation: p.strength.abbreviation },
     summaryType: p.summaryType,
+    ...(p.onFirst || p.onSecond || p.onThird ? { onFirst: p.onFirst ? {} : undefined, onSecond: p.onSecond ? {} : undefined, onThird: p.onThird ? {} : undefined } : {}),
+    ...(p.start ? { start: { down: p.start.down, distance: p.start.distance, yardsToEndzone: p.start.yardsToEndzone } } : {}),
     participants: p.participants?.slice(0, 1).map((x) => ({ athlete: x.athlete && { displayName: x.athlete.displayName } })),
   };
 }

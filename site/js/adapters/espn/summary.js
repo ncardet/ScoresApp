@@ -106,6 +106,8 @@ function basketballOrFootballPlays(rawPlays, lg, game) {
       value: p.scoreValue ?? null,
       side: sideOf(p.team?.id, game),
       athlete: p.participants?.[0]?.athlete?.displayName || null,
+      // Football: field position and down before the snap (live pressure and replays).
+      ...(p.start?.yardsToEndzone != null ? { yte: p.start.yardsToEndzone, down: p.start.down ?? null, dist: p.start.distance ?? null } : {}),
     });
   }
   return out;
@@ -178,6 +180,8 @@ function baseballPlays(json, game) {
       // Batting side: visitors bat in the top half.
       side: half === 'top' ? 'away' : 'home',
       summaryType: p.summaryType || null,
+      // Runners on base after the play (win expectancy / leverage).
+      bases: (p.onFirst ? 1 : 0) | (p.onSecond ? 2 : 0) | (p.onThird ? 4 : 0),
     };
   });
 }

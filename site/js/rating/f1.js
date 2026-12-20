@@ -40,7 +40,10 @@ export function championshipStakes(standings, raceIndex) {
   let label = '';
   if (remaining === 1 && gap <= 26) label = `Title decider: ${p1.name} leads ${p2.name} by ${gap}`;
   else if (value >= 0.5) label = `Title fight: ${gap} points between ${p1.name} and ${p2.name}`;
-  return { value, label, gap, remaining };
+  // Champion on the full table (known once the decider is in the standings).
+  const full = group.rows.map((r) => ({ name: r.team?.short || r.team?.name, pts: cols.reduce((a, c) => a + (r.stats[c]?.v || 0), 0) })).sort((a, b) => b.pts - a.pts);
+  const complete = cols.every((c) => group.rows.some((r) => (r.stats[c]?.v || 0) > 0));
+  return { value, label, gap, remaining, leader: p1.name, champion: complete ? full[0]?.name : null };
 }
 
 /** Raw F1 measurements from an F1 GameDetail (see adapters/f1.js). */
@@ -95,7 +98,7 @@ export function measureF1(detail) {
   }
   const recovery = clamp01(Math.min(cfg.recoveryCap, Math.log2(worst) * cfg.recoveryPerDoubling) / cfg.recoveryCap);
   // Neutralisations in the final third shape the finish.
-  const lateSc = (c.events || []).filter((e) => e.lap != null && e.lap >= (2 * n) / 3).length;
+  const lateSc = (c.events || []).filter((e) => e.lap != null && e.lap >= (2 * n) / 3 && /^(SC|VSC|Red flag)$/.test(e.type)).length;
   const st = championshipStakes(f1.standings, f1.raceIndex);
   return {
     raw: { leadChanges, overtakes, finalGap, incidents, stakes: st.value, recovery, margin: finishGap ?? 99, lateSc },
@@ -151,11 +154,13 @@ export function f1PriorRaw(game, standings, raceIndex) {
 }
 
 /** F1 bonuses in rating points (engine v5): a close finish and late neutralisations. */
-export function f1Bonus(raw) {
-  const B = RATING.f1.bonus;
+export function f1Bonus(raw, R = RATING) {
+  const B = R.f1Bonus || RATING.f1.bonus;
   const margin = raw.margin < 0.25 ? B.marginQuarter : raw.margin < 1 ? B.marginSecond : 0;
   const lateSc = Math.min(B.lateScCap, B.lateSc * (raw.lateSc || 0));
-  return { margin, lateSc, total: margin + lateSc };
+  // v2: a title decider's swing in championship chances (0..1) is worth up to titleSwing points.
+  const title = B.titleSwing ? B.titleSwing * (raw.titleSwing || 0) : 0;
+  return { margin, lateSc, title, total: margin + lateSc + title };
 }
 
 /** F1 stakes multiplier: a title decider is winner-take-all. */

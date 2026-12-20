@@ -107,24 +107,24 @@ export function maxSwingFromBins(mxb, k) {
 }
 
 /** Score for the biggest swing S and the surprise (bits): max of the two, 0..1. */
-export function maxSwingScore(S, bits) {
-  const c = RATING.maxSwing;
+export function maxSwingScore(S, bits, R = RATING) {
+  const c = R.maxSwing;
   const s = Math.min(1, S / c.full) ** c.power;
-  const sur = Math.min(1, (bits || 0) / c.surpriseBits);
+  const sur = Math.min(1, (bits || 0) / c.surpriseBits) ** (c.surprisePower ?? 1);
   return Math.max(s, sur);
 }
 
 /** Comeback on a log scale: winner's lowest win probability m (floored), weighted by when. */
-export function comebackScore(minWp, tMin) {
-  const { floor, lateBase } = RATING.comeback;
+export function comebackScore(minWp, tMin, R = RATING) {
+  const { floor, lateBase } = R.comeback;
   const m = Math.max(minWp, floor);
   const c = clamp01(Math.log(0.5 / m) / Math.log(0.5 / floor));
   return c * (lateBase + (1 - lateBase) * clamp01(tMin ?? 1));
 }
 
 /** Finish: how late the last lead change or tie came (tau as a share of regulation). */
-export function finishScore(tau, flag) {
-  const { decay, flag: bonus } = RATING.finish;
+export function finishScore(tau, flag, R = RATING) {
+  const { decay, flag: bonus } = R.finish;
   return Math.min(1, Math.exp(-decay * (1 - Math.min(Math.max(tau, 0), 1))) + (flag ? bonus : 0));
 }
 
@@ -148,8 +148,8 @@ export function lastBelowT(points, end, side) {
 }
 
 /** Late lead changes: changes + half for ties in the final 20% and overtime. */
-export function lateLeadChangeScore(count) {
-  return 1 - Math.exp(-RATING.lateLeadChanges.rate * count);
+export function lateLeadChangeScore(count, R = RATING) {
+  return 1 - Math.exp(-R.lateLeadChanges.rate * count);
 }
 
 /**

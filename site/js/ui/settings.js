@@ -15,7 +15,7 @@ import { ADAPTERS } from '../adapters/index.js';
 import { lastUpdate, clearCaches } from '../app/store.js';
 import { sourceStatus } from '../adapters/espn/client.js';
 import { formatStamp } from '../core/time.js';
-import { getCalibration, ENGINE_VERSION } from '../rating/index.js';
+import { getCalibration, engineVersion, currentModel, setModel } from '../rating/index.js';
 
 const ALL_SERVICES = [...new Set([...MY_SERVICES, 'YouTube TV', 'Prime Video', 'Peacock', 'Paramount+', 'HBO Max', 'Netflix', ...EXTRA_SERVICES])];
 
@@ -47,6 +47,17 @@ export function settingsView(root) {
         type: 'button', role: 'radio', 'aria-pressed': String(choice === t), 'aria-checked': String(choice === t), 'data-theme-choice': t,
         onclick: () => { setTheme(t); draw(); },
       }, t === 'system' ? 'System' : t === 'light' ? 'Light' : 'Dark'))))));
+
+    // Excitement model: v2 (banked + suspense + pressure) or v1, kept for a month to compare.
+    const model = currentModel();
+    parts.push(h('div', { class: 'section-h' }, h('h2', null, 'Ratings')));
+    parts.push(h('div', { class: 'card list' }, row(
+      h('div', { class: 'grow' }, h('div', null, 'Excitement model'),
+        h('div', { class: 'sub' }, model === 'v2' ? 'v2: live ratings count suspense and pressure; finals are the banked score' : 'v1: the previous model, kept until late January to compare')),
+      h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Excitement model' }, ['v1', 'v2'].map((m) => h('button', {
+        type: 'button', role: 'radio', 'aria-pressed': String(model === m), 'aria-checked': String(model === m), 'data-model-choice': m,
+        onclick: () => { if (m === currentModel()) return; setModel(m); location.reload(); },
+      }, m))))));
 
     // Favorites
     parts.push(h('div', { class: 'section-h' }, h('h2', null, 'Favorites'), h('span', { class: 'meta' }, 'pinned on Today, starred')));
@@ -129,7 +140,7 @@ export function settingsView(root) {
         h('a', { class: 'btn', href: 'data/brief.md', target: '_blank', rel: 'noopener' }, '.md')),
       row(h('div', { class: 'grow' }, h('div', null, 'App version'), h('div', { class: 'sub' }, builtAt() ? `Published ${formatStamp(Date.parse(builtAt()))}` : 'Development build')),
         h('button', { class: 'btn', type: 'button', onclick: openVersionSheet }, versionLabel())),
-      row(h('div', { class: 'grow' }, 'Rating engine'), h('div', { class: 'muted' }, `v${ENGINE_VERSION}`)),
+      row(h('div', { class: 'grow' }, 'Rating engine'), h('div', { class: 'muted' }, `${currentModel()} (${engineVersion()})`)),
       row(h('div', { class: 'grow' }, h('div', null, 'Weather data by Open-Meteo.com'), h('div', { class: 'sub' }, 'Used for F1 rain chances (CC BY 4.0)')),
         h('a', { class: 'btn', href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Open-Meteo')),
       calRows,
@@ -139,7 +150,7 @@ export function settingsView(root) {
       row(h('div', { class: 'grow' }, 'Reset to config defaults'), h('button', { class: 'btn danger', type: 'button', onclick: () => { resetSettings(); draw(); } }, 'Reset'))));
     fill(body, parts);
 
-    Promise.all(CORE_LEAGUES.map(async (l) => [l.short, (await getCalibration(l.key)).n])).then((list) => {
+    Promise.all(CORE_LEAGUES.map(async (l) => [l.short, (await getCalibration(l.key, currentModel())).n])).then((list) => {
       calRows.textContent = `Calibrated on ${list.map(([k, n]) => `${k} ${n}`).join(' · ')} past games.`;
     });
   }

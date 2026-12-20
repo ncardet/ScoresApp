@@ -331,6 +331,11 @@ a.pick:visited { color: var(--text); }
 .comp { display: grid; grid-template-columns: 118px 1fr 34px; gap: 10px; align-items: center; font: 700 14px/1 var(--font-cond); text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-2); }
 .comp .bar { height: 10px; border-radius: 6px; background: var(--surface-2); overflow: hidden; border: 1.5px solid var(--text); }
 .comp .bar i { display: block; height: 100%; background: var(--wasabi); }
+.comp-head { font: 700 12px/1 var(--font-cond); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3, var(--text-2)); margin-top: 4px; }
+.comp.pending { opacity: 0.7; }
+.comp .bar.pending-bar { border-style: dashed; background: transparent; }
+.so-far { margin: 12px 0 0; font-weight: 600; color: var(--text-2); }
+.so-far.tiny { margin-top: 4px; }
 
 /* ---------- game page ---------- */
 .back { display: inline-flex; align-items: center; gap: 2px; color: var(--on-wasabi); font: 700 17px/1 var(--font); padding: 8px 4px 8px 0; justify-self: start; }

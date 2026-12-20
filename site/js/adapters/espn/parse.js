@@ -232,6 +232,10 @@ export function parseSituation(sit, homeId) {
     text: sit.downDistanceText || sit.shortDownDistanceText || '',
     lastPlay: sit.lastPlay?.text || '',
     redZone: !!sit.isRedZone,
+    down: sit.down ?? null,
+    distance: sit.distance ?? null,
+    yardLine: sit.yardLine ?? null,
+    possessionText: sit.possessionText || '',
   };
   if (sit.outs != null || sit.balls != null) {
     out.baseball = {

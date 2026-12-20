@@ -59,6 +59,8 @@ export function lapTable(laps) {
       lap,
       order: rows.map((r) => r.driver),
       gap12: rows.length > 1 ? rows[1].done - rows[0].done : null,
+      // Intervals among the top five (live pressure: cars within a second of each other).
+      gaps: rows.slice(0, 5).slice(1).map((r, i) => +(r.done - rows[i].done).toFixed(3)),
       pits: rows.filter((r) => r.pit).map((r) => r.driver),
     });
   }
@@ -68,7 +70,7 @@ export function lapTable(laps) {
 /** The race-control messages the rating reads, compacted for caching ({lap, flag, msg}). */
 export function compactRaceControl(rc) {
   return (rc || [])
-    .filter((m) => m.flag || /SAFETY CAR|RED FLAG/i.test(m.message || ''))
+    .filter((m) => m.flag || /SAFETY CAR|RED FLAG|RAIN|WET/i.test(m.message || ''))
     .map((m) => ({ lap_number: m.lap_number ?? null, flag: m.flag || null, message: m.message || '' }));
 }
 
@@ -84,6 +86,8 @@ export function raceControlSummary(rc) {
     else if (/^VIRTUAL SAFETY CAR DEPLOYED/.test(msg)) { vsc++; events.push({ lap: m.lap_number, type: 'VSC' }); }
     // "CHEQUERED FLAG" contains the letters "RED FLAG": match the word, never the finish.
     else if (m.flag === 'RED' || /(^|[^A-Z])RED FLAG/.test(msg)) { redFlags++; events.push({ lap: m.lap_number, type: 'Red flag' }); }
+    else if (/\bRAIN\b|WET TRACK|TRACK (IS )?WET|DECLARED WET/.test(msg) && !/NO RAIN|RAIN RISK.*LOW/.test(msg)) events.push({ lap: m.lap_number, type: 'Rain' });
+    else if (/SAFETY CAR (IN THIS LAP|ENDING)|VSC ENDING|VIRTUAL SAFETY CAR ENDING|TRACK CLEAR/.test(msg)) events.push({ lap: m.lap_number, type: 'Clear' });
   }
   return { safetyCars, vsc, redFlags, events };
 }

@@ -1,0 +1,23 @@
+slug,fixture,kind,min,max,status,note
+super-bowl-li,nfl-2017-super-bowl-li,positive,97,100,verified,NE 34-28 ATL OT (score checked against ESPN by scripts/labeled-fixtures.mjs)
+ws-2011-g6,mlb-2011-ws-g6,positive,97,100,verified,STL 10-9 TEX in 11
+ws-2016-g7,mlb-2016-ws-g7,positive,95,99,verified,CHC 8-7 CLE in 10
+ws-2025-g7,mlb-2025-ws-g7,positive,95,99,verified,LAD 5-4 TOR in 11
+thirteen-seconds,nfl-2022-bills-chiefs-divisional,positive,94,98,verified,KC 42-36 BUF OT
+wc-2022-final,wc-2022-final,positive,96,100,verified,ARG 3-3 FRA (pens)
+nhl-2013-bos-tor-g7,nhl-2013-r1-g7-bos-tor,positive,92,96,verified,BOS 5-4 TOR OT
+nhl-2019-sj-vgk-g7,nhl-2019-r1-g7-sj-vgk,positive,92,96,verified,SJ 5-4 VGK OT
+ncaa-2016-final,mcbb-2016-championship,positive,93,97,verified,VILL 77-74 UNC
+wc-2018-bel-jpn,wc-2018-bel-jpn,positive,88,93,verified,BEL 3-2 JPN
+f1-2011-canada,,positive,92,96,dropped,OpenF1 has no lap data before 2023 and ESPN has no F1 race summaries
+f1-2005-japan,,positive,90,95,dropped,OpenF1 has no lap data before 2023 and ESPN has no F1 race summaries
+oly-2024-100m,,positive,92,97,dropped,ESPN has no timing data for Olympic athletics; formula unit-tested in test/excitement-v2.test.mjs
+oly-2008-100-fly,,positive,90,95,dropped,ESPN has no timing data for Olympic swimming; formula unit-tested in test/excitement-v2.test.mjs
+oly-2026-mens-hockey-final,olyhockey-2026-final,positive,88,93,verified,ESPN has very few plays for this game (model win probability)
+scf-2024-g7,nhl-2024-scf-g7,borderline,85,88,verified,FLA 2-1 EDM
+usa-alg-2010,wc-2010-usa-alg,borderline,85,90,verified,USA 1-0 ALG; advancement swing not modeled (see DECISIONS)
+arg-eng-1986,,outlier,80,88,dropped,ESPN has no 1986 World Cup play-by-play
+usa-ger-2015-wwc,wwc-2015-sf-usa-ger,outlier,78,86,verified,USA 2-0 GER
+super-bowl-xlviii,nfl-2014-super-bowl-xlviii,negative,0,20,verified,SEA 43-8 DEN
+ger-bra-2014,wc-2014-ger-bra,negative,0,35,verified,GER 7-1 BRA
+median-nfl-regular-season,,negative,50,55,computed,Median v2 rating over the NFL calibration sample (regular season)

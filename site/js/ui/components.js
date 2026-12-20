@@ -141,6 +141,11 @@ export function closeSheet() {
 export function openRatingSheet(rating, { title = '', predicted = null } = {}) {
   const reasons = rating.reasons?.length ? rating.reasons : [{ text: 'Not much to report yet', tone: '-' }];
   const comps = rating.components ? Object.entries(rating.components) : [];
+  const v2live = rating.model === 'v2' && rating.state === 'live';
+  const bar = (label, v, note = null, cls = '') => h('div', { class: `comp${cls ? ` ${cls}` : ''}` },
+    h('span', null, label),
+    v == null ? h('span', { class: 'bar pending-bar' }) : h('span', { class: 'bar' }, h('i', { style: { width: `${Math.round(Math.min(1, v) * 100)}%` } })),
+    h('span', { class: 'tiny' }, v == null ? '—' : note ?? Math.round(v * 100)));
   showSheet('Why this rating',
     h('div', { class: 'explain-head' },
       h('span', { class: 'badge lg', 'data-band': rating.band.key, 'data-state': rating.state }, String(rating.value)),
@@ -151,12 +156,21 @@ export function openRatingSheet(rating, { title = '', predicted = null } = {}) {
     h('ul', { class: 'reasons' }, reasons.map((r) => h('li', { class: r.tone === '-' ? 'neg' : '' }, r.text))),
     rating.pred ? predictionBlock(rating.pred) : null,
     predicted && rating.state !== 'predicted' ? h('p', { class: 'muted' }, `Predicted before the game: ${predicted.value} (${predicted.band.label}).`) : null,
-    comps.length ? h('div', { class: 'comp-bars' }, comps.map(([k, v]) => h('div', { class: 'comp' },
-      h('span', null, COMP_LABEL[k] || k),
-      h('span', { class: 'bar' }, h('i', { style: { width: `${Math.round(v * 100)}%` } })),
-      h('span', { class: 'tiny' }, Math.round(v * 100))))) : null,
+    rating.banked != null && v2live ? h('p', { class: 'so-far' }, `So far: ${rating.banked} · Final rating builds on this`) : null,
+    v2live ? h('div', { class: 'comp-bars live-parts' },
+      h('div', { class: 'comp-head tiny' }, 'Right now'),
+      bar('Suspense now', rating.suspense != null ? rating.suspense / 100 : null),
+      bar('Pressure', rating.pressure != null ? rating.pressure / 100 : null, rating.pressure != null ? `+${rating.pressurePoints ?? 0}` : null)) : null,
+    comps.length || rating.pending?.length ? h('div', { class: 'comp-bars' },
+      v2live ? h('div', { class: 'comp-head tiny' }, 'Banked so far') : null,
+      comps.map(([k, v]) => bar(COMP_LABEL[k] || k, v)),
+      v2live ? (rating.pending || []).map((k) => bar(`${COMP_LABEL[k] || k} · Pending`, null, null, 'pending')) : null,
+      v2live ? bar('Extra-time bonus · Pending', null, null, 'pending') : null) : null,
+    rating.provisional ? h('p', { class: 'tiny' }, 'Provisional scale: this league has fewer than 150 past games to compare against, so the cut-points are fixed for now.') : null,
     h('p', { class: 'tiny', style: { marginTop: '14px' } },
-      '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. A median game for its league is 52; about 3% are Great.'),
+      rating.model === 'v2'
+        ? '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. A median game for its league is 52; about 3% are Great. Live ratings mix what has happened (banked) with how much is still at stake (suspense) and recent pressure; the final rating is the banked score alone.'
+        : '0–39 Dull · 40–64 OK · 65–84 Good · 85–100 Great. A median game for its league is 52; about 3% are Great.'),
   );
 }
 

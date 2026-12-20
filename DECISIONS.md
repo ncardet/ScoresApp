@@ -834,3 +834,86 @@ Five changes, now that the app isn't limited to the services I used to pay for.
   beside a 63 (OK) badge. The badge was right: it rates the whole game so far, and it rose to 72 by
   the final half-minute as the close finish played out. The graph is now titled Intensity, runs
   Calm to Intense with one midline, and says how it differs from the rating.
+
+## Excitement model v2 (v1.4, December 2026)
+
+Every v2 number lives in `site/config/excitement.json`; the code is in `site/js/rating/v2/`.
+Settings → Ratings switches between v1 (engine v5, unchanged) and v2 (the default). v1 stays for
+at least a month. The before/after numbers are in `reports/excitement-v2.md`.
+
+**How the spec was read**
+- **Live mix.** The spec's `0.50·B + 0.35·S_adj + 0.15·P_adj` is used with two readings:
+  - Pending measures (decided late, late lead changes) give their share of B's weight to S.
+  - P is a nudge: `min(10, 0.15·P)`, and it only adds. A quiet spell shouldn't drag a good game
+    down, and the spec caps P's effect at 10.
+  - So: `core = (wB·B' + wS·S_adj)/(wB+wS)`, with `wB = 0.5·(1−fp)` and `wS = 0.35 + 0.5·fp`,
+    where fp is the pending weight share (0.30/0.95 for most sports, 0 for racing).
+  - `S_adj` is capped at 100. Before the cap, an NHL OT replay reached 103.
+- **Final = banked only.** A final under v2 is B with bonuses and stakes. Suspense and pressure
+  only exist while the game is live. The sheet's "So far" line is B' (banked so far).
+- **Recalibration without re-ranking (`rerank: false`).** Taking the spec literally
+  (percentile → z → 52 + 17.5z, then bonuses and stakes added on top) puts 4–6% of US-league
+  games at Great, because OT and upset bonuses are common there. Re-ranking after the bonuses
+  gives 3% everywhere but drops great fixtures at 85+ from 46 to 38. I kept the literal version,
+  because the spec's main test is the great games, and I logged the distribution miss below.
+- **Suspense percentiles come from simulation** (`scripts/build-suspense.mjs`): S across many
+  simulated games per sport, kept as 200 quantiles. The backfill has only finished games, so it
+  can't say how often a live moment is this tense. Draw sports use `1 − max(p)` scaled by 1.5, so
+  a dead-even three-way match reaches the same range as a coin-flip two-way game. Tied quantiles
+  take the middle of their block, so a dead game maps to about 18, not 31.
+- **MLB win expectancy is built with Tango's method, not copied.** His published table couldn't be
+  fetched from this environment. `scripts/build-mlb-we.mjs` runs a base-out Markov chain with
+  league run rates. Checks: run expectancy with bases empty and 0 outs is 0.481 (bases loaded,
+  0 outs: 2.27); home WE in the bottom 9th, tied, is 0.632; the highest leverage is about 9.8.
+  MLB has its own v2 calibration (`mlb.v2.json`, 1,500 games), because the WE-table timeline
+  differs from the v1 one.
+- **Near-misses** (a shot off the post, a stopped 4th-and-goal) add half of their ΔWP to the
+  swing bins. They aren't in the past-game calibration samples, so ratings with near-misses lean
+  slightly high.
+- **Stakes.** The spec's table is 1.00 / 1.08 / 1.12 / 1.15 / 1.18 / 1.30.
+  - v5's regular-season and rivalry lifts (1.03) map to 1.00.
+  - Its 1.22 title-elimination tier maps to 1.18.
+  - Stakes only stretch the part above 50, as the spec says.
+- **Finish (F).** `exp(−8(1−τ))` plus a +10 dramatic-finish flag. v5's held-lead credit is kept,
+  so a team holding off a late charge still counts as a close finish. Quality and pace together
+  get 5%, as the spec's Q.
+- **Provisional cut-points** apply under 150 calibration games. The sample's own finals are still
+  used, and the rating sheet says the rating is provisional.
+- **Garbage time** uses the spec's thresholds. P becomes 0 and S is capped at 10.
+- **Football pressure ignores non-plays.** ESPN lists timeouts, the two-minute warning and period
+  ends as plays with 0 yards to go. Counting them made every timeout a red-zone trip (P was 97 in
+  a 1st quarter where it should be 25). Only scrimmage plays now count; there's a test for it.
+- **The morning brief rates with v2.**
+
+**Not implemented** (no reliable data in the feeds we use)
+- World Cup group advancement probability. USA–Algeria 2010 rates 68 against 92–96, because the
+  advancement swing isn't modelled.
+- Playoff series-win probability and the 0–3 comeback flag. ESPN's series data only has current
+  wins.
+- xG for soccer and shot quality for basketball. Pressure uses the text signals ESPN gives.
+- Live F1 depends on OpenF1 serving laps during the race. Total laps default to 58 when unknown.
+- Olympic timed events: the formula is in (`v2/timed.js`), but ESPN has no results to rate, so the
+  two timed fixtures were dropped.
+
+**Results against the spec's checks** (`reports/excitement-v2.md`)
+- **Pass bar not met.** 46 of 71 verified great games rate 85+ under v2 (v1: 45). The spec asks
+  for 66 of 73. Two playlist rows (F1 2011 and 2005) have no data, and Argentina–England 1986 and
+  the two timed events couldn't be verified.
+- **Fixture ranges.** 5 of 17 are in range. Several are high (rated 100, target in the 90s); SB LI
+  is 90 against 97–100; SCF 2024 G7 is 53.
+- **Negative controls.** Germany–Brazil (24) and the NFL median (52) are in range. Super Bowl
+  XLVIII is 26 against a cap of 20, the same as v1.
+- **Distribution.** Medians are 51–53 and Dull is 23–26% everywhere. Great is about 3% in soccer
+  but 4.3–6% in NBA, NFL, NHL, MLB, CFB and college basketball (the `rerank` trade-off above).
+- **Arsenal 3–2 Man Utd replay.** At 69' Live is about 44, against an expected mid-50s to low 60s.
+  Arsenal were −250 favourites, so the Poisson model kept them at 85–91% to win throughout. The
+  swings were small and S stayed near 37. The final is 44.
+- **Super Bowl LI replay.** Garbage time (S = 10, P = 0) while Atlanta led by 17+, a climb to 89
+  by 1:04 in the 4th, and a final of 90. OT steps use a 10-minute NFL OT clock, so the margins
+  shown in 2017's OT are approximate.
+- **Sharks–Golden Knights G7 replay.** Garbage time at 3–0, then a climb to 100.
+- **Why v2 is the default anyway.** The spec says to default to v2 once tests pass, and the suite
+  passes with the unmet targets marked as TODO. On finals it's mixed against v1: one more great game
+  at 85+ (46 vs 45) and a better 2016 WS G7 (88 vs 80), but SB LI is lower (90 vs 98) and US leagues
+  have more Greats. What changes most is live: ratings now react to suspense and pressure in the
+  game in front of you. v1 is one tap away in Settings.

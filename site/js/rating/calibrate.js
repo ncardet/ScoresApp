@@ -22,6 +22,7 @@ const SCALED = ['swing', 'pace'];
 const F1_SCALED = ['leadChanges', 'overtakes'];
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const omitKeys = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 const asc = (a, b) => a - b;
 
 export function quantile(sorted, q) {
@@ -82,49 +83,56 @@ export function normalizeF1(raw, scales) {
  * Team sports: rows are base measurements (BASE_COLUMNS, engine v5); files from an older engine
  * are ignored until the backfill is re-run (the fallback normal curve is used meanwhile).
  */
-export function prepareCalibration(file, league) {
+export function prepareCalibration(file, league, R = RATING) {
   const isF1 = league === 'f1';
   const defaults = isF1 ? RATING.f1.scales : (RATING.leagues[league]?.scales || { swing: 3, pace: 1.6 });
-  const closeTrust = !isF1 && RATING.leagues[league]?.goalsPerGame ? (RATING.soccerCloseTrust ?? 0.6) : 1;
-  const empty = { league, n: 0, scales: { ...defaults, closeTrust }, finals: null, prior: null, generated: null };
+  const closeTrust = !isF1 && RATING.leagues[league]?.goalsPerGame ? (R.soccerCloseTrust ?? 0.6) : 1;
+  const empty = { league, model: R.model || 'v1', provisional: !!R.minCalibrationGames, n: 0, scales: { ...defaults, closeTrust }, finals: null, prior: null, generated: null };
   if (!file?.rows?.length) return empty;
   const cols = file.columns || [];
   if (isF1 ? !cols.includes('recovery') : !cols.includes('swb')) return { ...empty, stale: true };
   const rows = file.rows.map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i]])));
-  const comps = isF1 ? rows : rows.map((b) => componentsFrom(b, league));
+  const comps = isF1 ? rows : rows.map((b) => componentsFrom(b, league, R));
   const scales = { ...defaults, closeTrust };
   for (const k of isF1 ? F1_SCALED : SCALED) {
     const v = quantile(comps.map((r) => r[k]).filter(Number.isFinite).sort(asc), 0.95);
     if (v > 0) scales[k] = v;
   }
-  const scores = comps.map((c) => (isF1 ? weighted(normalizeF1(c, scales), RATING.f1.weights) : composite(normalize(c, scales), weightsFor(league))));
+  const scores = comps.map((c) => (isF1 ? weighted(normalizeF1(c, scales), RATING.f1.weights) : composite(normalize(c, scales), weightsFor(league, R))));
   const finals = [...scores].sort(asc);
+  // Live v2: the banked score leaves out measures that can't be judged until the end.
+  const pend = !isF1 && R.livePending?.length ? R.livePending : null;
+  const finalsBanked = pend ? comps.map((c) => composite(normalize(c, scales), omitKeys(weightsFor(league, R), pend))).sort(asc) : null;
   // Second pass: the same games on the curve plus their bonuses, so a rating is a
   // percentile among past games after overtime / upset / novelty points.
-  const bonusOf = (i) => (isF1 ? f1Bonus(rows[i]).total : bonusFrom(rows[i], league).total);
-  const withBonus = scores.map((x, i) => percentileToRating(percentile(finals, x)) + bonusOf(i)).sort(asc);
+  const bonusOf = (i) => (isF1 ? f1Bonus(rows[i], R).total : bonusFrom(rows[i], league, R).total);
+  // v2 skips the second pass (config rerank: false): bonuses simply add on the curve.
+  const withBonus = R.rerank === false ? null : scores.map((x, i) => percentileToRating(percentile(finals, x), R) + bonusOf(i)).sort(asc);
   const prior = Array.isArray(file.prior) && file.prior.length ? [...file.prior].filter(Number.isFinite).sort(asc) : null;
-  return { league, n: rows.length, scales, finals, withBonus, prior, generated: file.generated || null, seasons: file.seasons || null };
+  // Fewer past games than the model's minimum: provisional (fixed cut-points, flagged in the UI).
+  // (The sample's own cut-points are still used when it has at least 20 games.)
+  const provisional = rows.length < (R.minCalibrationGames ?? 0);
+  return { league, model: R.model || 'v1', n: rows.length, scales, finals, finalsBanked, withBonus, provisional, prior, generated: file.generated || null, seasons: file.seasons || null };
 }
 
 /**
  * Curve value plus bonuses -> final position among past games (before stakes). Without a sample,
  * the bonuses simply add.
  */
-export function rerank(v, cal) {
+export function rerank(v, cal, R = RATING) {
   if (!(cal?.withBonus?.length >= 20)) return v;
-  return percentileToRating(percentile(cal.withBonus, v));
+  return percentileToRating(percentile(cal.withBonus, v), R);
 }
 
 /** Composite score -> calibrated rating (before bonuses and stakes): 52 + 17.5 z(percentile). */
-export function rawToRating(raw, cal) {
+export function rawToRating(raw, cal, R = RATING) {
   let p;
   if (cal?.finals?.length >= 20) p = percentile(cal.finals, raw);
   else {
-    const { median, spread } = RATING.fallbackDistribution;
+    const { median, spread } = R.fallbackDistribution || RATING.fallbackDistribution;
     p = normCdf((raw - median) / spread);
   }
-  return percentileToRating(p);
+  return percentileToRating(p, R);
 }
 
 /**
@@ -154,6 +162,11 @@ export function priorToRating(raw, cal) {
 
 const CAL_DIR = new URL('../../data/calibration/', import.meta.url);
 const cache = new Map();
+const files = new Map();
+const profiles = { v1: RATING };
+
+/** Register a scoring profile (the v2 model registers itself from rating/v2/profile.js). */
+export function registerProfile(name, R) { profiles[name] = R; }
 
 async function readJson(url) {
   if (url.protocol === 'file:') {
@@ -166,18 +179,25 @@ async function readJson(url) {
 }
 
 /** Calibration for a league (cached). Never throws: falls back to defaults. */
-export function getCalibration(league) {
-  if (!cache.has(league)) {
+export function getCalibration(league, model = 'v1') {
+  const R = profiles[model] || RATING;
+  const key = `${model}:${league}`;
+  if (!cache.has(key)) {
     // Test-only leagues (World Cup, Olympics) borrow a core league's past games.
-    const file = LEAGUE_BY_KEY[league]?.calibrateAs || league;
-    cache.set(league, readJson(new URL(`${file}.json`, CAL_DIR))
-      .then((file) => prepareCalibration(file, league))
-      .catch(() => prepareCalibration(null, league)));
+    const name = LEAGUE_BY_KEY[league]?.calibrateAs || league;
+    const load = (fileKey, fileName) => {
+      if (!files.has(fileKey)) files.set(fileKey, readJson(new URL(`${fileName}.json`, CAL_DIR)).catch(() => null));
+      return files.get(fileKey);
+    };
+    // A model can have its own measurements of past games (v2 MLB: <league>.v2.json).
+    const own = model !== 'v1' && (R.ownCalibration || []).includes(name) ? load(`${league}.${model}`, `${name}.${model}`) : Promise.resolve(null);
+    cache.set(key, own.then((f) => f || load(league, name)).then((file) => prepareCalibration(file, league, R)));
   }
-  return cache.get(league);
+  return cache.get(key);
 }
 
 /** Tests and scripts can inject calibration files directly. */
-export function setCalibration(league, file) {
-  cache.set(league, Promise.resolve(prepareCalibration(file, league)));
+export function setCalibration(league, file, model = null) {
+  files.set(model && model !== 'v1' ? `${league}.${model}` : league, Promise.resolve(file));
+  for (const k of [...cache.keys()]) if (k.endsWith(`:${league}`)) cache.delete(k);
 }

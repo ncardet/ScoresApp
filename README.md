@@ -49,6 +49,12 @@ boosts). Lists are ordered by **Watch Priority** = prediction + 5 for your favor
 + 10 when the game is on one of your services (Settings → My services). With every service off,
 nothing gets that boost, so the top games come from everything.
 
+**Live and final ratings (model v2, the default).** While a game is on, the rating mixes what has
+happened so far (banked), how much is still at stake (suspense) and recent pressure, and it fades
+from the prediction as the game goes on. The final rating is the banked score alone and doesn't
+change after the game. All weights are in `site/config/excitement.json`, and the choices behind
+them are in `DECISIONS.md`. Settings → Ratings switches back to v1, the model before this change.
+
 ## Run locally
 
 Requires Node 20+. Running the app and the tests needs no `npm install`; the only dependencies are
