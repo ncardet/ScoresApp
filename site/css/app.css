@@ -369,6 +369,7 @@ a.pick:visited { color: var(--text); }
 .chart .ex-line { stroke: var(--wasabi-ink); stroke-width: 2.5; fill: none; stroke-linejoin: round; }
 .chart .marker { stroke: var(--accent); fill: var(--accent); }
 .chart text { fill: var(--text-2); font-size: 10px; font-family: var(--font); }
+.chart .chart-note { margin: 8px 2px 0; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); margin-top: 6px; flex-wrap: wrap; }
 .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 1.5px solid var(--text); }
 

@@ -827,3 +827,10 @@ Five changes, now that the app isn't limited to the services I used to pay for.
   when nothing had changed the new card was thrown away and the visible card was left empty. Coming
   back from a game redraws the same list, so it hit every league chip (and All). Row cards are now
   built only when the list is actually redrawn; `test/update.test.mjs` goes to a game and back.
+- **Game page graph (v1.3): "Intensity", not rating bands.** The curve is moment-to-moment tension
+  (recent win-probability swing plus closeness), so it reaches the top in almost any close finish.
+  It was drawn on the rating's 0–100 scale with dashed lines at 40/65/85 and a "Great" label, which
+  read as the game's rating: a tied Lakers–Nuggets game with 1:44 left showed the curve at "Great"
+  beside a 63 (OK) badge. The badge was right: it rates the whole game so far, and it rose to 72 by
+  the final half-minute as the close finish played out. The graph is now titled Intensity, runs
+  Calm to Intense with one midline, and says how it differs from the rating.

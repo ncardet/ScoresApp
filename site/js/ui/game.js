@@ -496,7 +496,10 @@ export function gameView(root, params) {
       const end = Math.max(1, rating?.progress || 0);
       const ticks = periodTicks(game.league, lgx.sport, lgx.periods, end);
       if (rating?.curve?.length > 2 && game.state !== 'pre') {
-        sections.push(block('Excitement', h('div', { class: 'card pad chart' }, excitementChart(rating.curve, { ticks, end }))));
+        sections.push(block('Intensity', h('div', { class: 'card pad chart' }, excitementChart(rating.curve, { ticks, end }),
+          h('p', { class: 'tiny chart-note' }, game.state === 'in'
+            ? 'How tense each stretch was, moment to moment. The rating above scores the whole game so far, and keeps rising if the finish stays close.'
+            : 'How tense each stretch was, moment to moment. The rating above scores the whole game.'))));
       }
       if (rating?.wp?.length > 2 && game.state !== 'pre') {
         const chart = wpChart(rating.wp, { homeColor: colors.home, awayColor: colors.away, homeLabel: game.home.abbr, awayLabel: game.away.abbr, ticks, end });

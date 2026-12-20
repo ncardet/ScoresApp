@@ -42,15 +42,18 @@ export function excitementChart(curve, { ticks = [], end = 1, height = 120, watc
   const y = (v) => pad.t + ih - (v / 100) * ih;
   const line = curve.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
   const area = `${line}L${x(curve.at(-1).t).toFixed(1)},${y(0)}L${x(curve[0].t).toFixed(1)},${y(0)}Z`;
-  const grid = [40, 65, 85].map((v) => `<line class="band-line" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/>`).join('');
+  // A relative scale: this is how intense each stretch was, not the rating, so no rating bands
+  // ("Great" at 85 read as the game's rating and contradicted the badge). Calm / Intense mark the ends.
+  const grid = [50].map((v) => `<line class="band-line" x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}"/>`).join('');
   const tk = ticks.map((k) => `<line class="axis" x1="${x(k.t)}" x2="${x(k.t)}" y1="${pad.t}" y2="${y(0)}"/><text x="${x(k.t) + 2}" y="${H - 4}">${esc(k.label)}</text>`).join('');
   const mark = watchFrom != null ? `<line class="marker" x1="${x(watchFrom)}" x2="${x(watchFrom)}" y1="${pad.t}" y2="${y(0)}" stroke-width="1.5"/><circle class="marker" cx="${x(watchFrom)}" cy="${pad.t + 2}" r="3"/>` : '';
-  return frag(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Excitement over the course of the game">
+  return frag(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How intense each stretch of the game was">
     ${grid}${tk}
     <path class="ex-area" d="${area}"/>
     <path class="ex-line" d="${line}"/>
     ${mark}
-    <text x="${W - pad.r}" y="${y(85) - 3}" text-anchor="end">Great</text>
+    <text x="${pad.l + 2}" y="${pad.t + 8}">Intense</text>
+    <text x="${pad.l + 2}" y="${y(0) - 4}">Calm</text>
   </svg>`);
 }
 
