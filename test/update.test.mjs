@@ -2,10 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { versionFromCount, appCommitCount, BASE } from '../scripts/stamp-version.mjs';
 import { checkUpdated } from '../site/js/core/updated.js';
 import { versionLabel } from '../site/version.js';
-import { monthGrid, countByDay, addMonths, monthTitle } from '../site/js/core/calendar.js';
+import { monthGrid, countByDay, addMonths, monthTitle, upcomingCircled } from '../site/js/core/calendar.js';
 import { LEAGUES, CORE_LEAGUES, LEAGUE_BY_KEY } from '../site/js/core/leagues.js';
 import { ADAPTERS } from '../site/js/adapters/index.js';
 import RATING from '../site/config/rating.js';
@@ -65,6 +67,29 @@ test('calendar: Sunday-first weeks, today, counts and best rating per day', () =
   assert.equal(addMonths('2026-12', 1), '2027-01');
   assert.equal(addMonths('2027-01', -1), '2026-12');
   assert.equal(monthTitle('2026-12'), 'December 2026');
+});
+
+test('circled games: past days, started games and repeats drop off; soonest first', () => {
+  const now = Date.parse('2026-12-22T20:00:00Z');
+  const list = [
+    { key: 'late', day: '2027-01-07', start: '2027-01-08T03:00Z' },
+    { key: 'past', day: '2026-12-18', start: '2026-12-19T03:00Z' },
+    { key: 'started', day: '2026-12-22', start: '2026-12-22T19:00Z' },
+    { key: 'tonight', day: '2026-12-22', start: '2026-12-23T03:00Z' },
+    { key: 'late', day: '2027-01-07', start: '2027-01-08T03:00Z' },
+  ];
+  assert.deepEqual(upcomingCircled(list, '2026-12-22', now).map((c) => c.key), ['tonight', 'late']);
+});
+
+test('nightly predictions: a run hours late still builds, once per Pacific day', async () => {
+  const { shouldRun } = await import('../scripts/build-predictions.mjs');
+  const dir = await mkdtemp(join(tmpdir(), 'preds-'));
+  const file = join(dir, 'predictions.json');
+  await writeFile(file, JSON.stringify({ date: '2026-12-21', scheduled: true }));
+  assert.equal((await shouldRun(new Date('2026-12-22T17:10:00Z'), file)).run, true, '9 am Pacific');
+  await writeFile(file, JSON.stringify({ date: '2026-12-22', scheduled: true }));
+  assert.equal((await shouldRun(new Date('2026-12-22T17:40:00Z'), file)).run, false, 'already built today');
+  await rm(dir, { recursive: true });
 });
 
 const EURO = ['laliga', 'seriea', 'bundesliga', 'ligue1', 'eredivisie', 'spl', 'uecl', 'ligaf', 'premiereligue', 'vrouwen'];

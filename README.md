@@ -15,7 +15,7 @@ morning-brief feed, and free data sources (ESPN's public site API, plus OpenF1 f
 - **Version:** the brand bar shows the running version (v1.0, v1.1, …; every app update adds 0.1).
   After an update takes over you see "Updated to v1.x" once. Tap the pill for when it was published.
 - **Look Ahead:** a month calendar on top: each day shows its game count and a dot coloured by its
-  best predicted rating; tap a day for its games (later days load from ESPN, past days open that
+  best predicted rating; a yellow outline marks days with a "Circle this one" game; tap a day for its games (later days load from ESPN, past days open that
   day's results). Below it, the next 14 days of predictions grouped by day and ordered by Watch Priority, each
   with its horizon label (Prediction, Forecast, Early look), number, likely range and chance of a
   Great game; league and favorites filters; a "Circle this one" list of flagged games further out.

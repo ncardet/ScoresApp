@@ -23,6 +23,7 @@
   --wasabi-ink: #5C781A;      /* spec #5E7A1C: L -0.6% to reach 4.5:1 on --bg. Star, links, active icons */
   --accent: #C25536;          /* salmon; spec #D9694A: L -6.6% so white text reaches 4.5:1. Live, Circle this one */
   --on-accent: #FFFFFF;
+  --circle: #E8B200;          /* yellow outline: calendar days with a Circle this one game */
   --focus: #5E7A1C;
 
   /* Beyond the spec table: needed so no component carries its own colour. */
@@ -62,6 +63,7 @@
   --wasabi-ink: #A3C14A;
   --accent: #F28C6B;
   --on-accent: #3A1306;
+  --circle: #F5CC3D;
   --focus: #C9DD7E;
 
   /* Beyond the spec table */

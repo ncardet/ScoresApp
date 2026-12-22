@@ -2,8 +2,8 @@
 # (10,000 runs) for playoff/title/relegation importance, and writes site/data/predictions.json
 # (next 14 days, plus "Circle this one" flags up to 60 days out). The morning brief reads it.
 #
-# Cron is UTC, so it is scheduled twice; the script exits unless it is 1-4 am in Los Angeles and
-# tonight's file is missing (daylight-saving-proof):
+# Cron is UTC. It is scheduled twice, and GitHub can start runs hours late, so whichever run comes
+# first each day (Pacific) builds the file, at any hour; later ones exit because it's there:
 #   09:37 UTC = 1:37 PST / 2:37 PDT   (normal run)
 #   10:37 UTC = 2:37 PST / 3:37 PDT   (backup if the first was delayed or failed)
 # Season schedules are cached between runs (actions/cache), so a normal night only refreshes

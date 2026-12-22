@@ -1,6 +1,6 @@
 // Look Ahead: a month calendar (tap a day for its games), then the next 14 days of predictions,
 // grouped by day and ordered by Watch Priority, with league / favorites filters and a
-// "Circle this one" list of flagged games further out.
+// "Circle this one" list of every flagged game still to come (their days are outlined on the calendar).
 // Data: data/predictions.json (nightly). Games 0-2 days out are re-predicted with the latest
 // odds from the scoreboard when that day is loaded.
 
@@ -8,7 +8,7 @@ import { h, fill, sportIcon, icon } from './dom.js';
 import { badgeWithRange, sectionHeader, skeletonList, watchInfo, appHeader, teamMark } from './components.js';
 import { loadPredictions, getDay, loadDay, displayRating } from '../app/store.js';
 import { bandOf } from '../rating/index.js';
-import { monthGrid, monthOf, addMonths, monthTitle, countByDay } from '../core/calendar.js';
+import { monthGrid, monthOf, addMonths, monthTitle, countByDay, upcomingCircled } from '../core/calendar.js';
 import { predict } from '../rating/index.js';
 import { LEAGUE_BY_KEY, LEAGUES } from '../core/leagues.js';
 import { todayKey, addDays, dayLabel, longDayLabel, formatTime } from '../core/time.js';
@@ -34,7 +34,7 @@ function entryGame(e) {
   };
 }
 
-function aheadRow(e, game, rating) {
+function aheadRow(e, game, rating, circled = false) {
   const lg = LEAGUE_BY_KEY[e.league];
   const fav = favoriteFor(game);
   const w = watchInfo(game);
@@ -50,8 +50,8 @@ function aheadRow(e, game, rating) {
     fav ? h('span', { class: 'fav-flag', 'aria-hidden': 'true' }) : null,
     rating ? badgeWithRange(rating) : h('span', { class: 'badge none' }, '—'),
     h('div', { class: 'ahead-main' }, teams,
-      p ? h('div', { class: 'ahead-meta' }, p.circle?.flagged ? h('span', { class: 'circle-badge', title: 'Circle this one' }, '◎') : null,
-        `${Math.round(p.pGreat * 100)}% chance of Great`) : null,
+      p || circled ? h('div', { class: 'ahead-meta' }, circled ? h('span', { class: 'circle-badge', title: 'Circle this one' }, '◎') : null,
+        p ? `${Math.round(p.pGreat * 100)}% chance of Great` : 'Circle this one') : null,
       p?.reasons?.[0] ? h('div', { class: 'ahead-reason' }, p.reasons.slice(0, 2).map((r) => r.text).join(' · ')) : null),
     h('div', { class: 'row-side' },
       h('div', { class: 'league-tag' }, sportIcon(lg?.sport), lg?.short || e.league),
@@ -59,6 +59,8 @@ function aheadRow(e, game, rating) {
       p ? h('span', { class: 'horizon' }, p.horizon.label) : null,
       w.status === 'ok' ? h('div', { class: 'watch' }, w.short) : null));
 }
+
+const circleTitle = (c) => (c.away && c.home ? `${c.away.short.trim()} at ${c.home.short.trim()}` : c.gpName || 'Race');
 
 export function aheadView(root) {
   let filter = (() => { try { return localStorage.getItem(KEY) || 'all'; } catch { return 'all'; } })();
@@ -118,22 +120,29 @@ export function aheadView(root) {
       if (!byDay.has(r.e.day)) byDay.set(r.e.day, []);
       byDay.get(r.e.day).push(r);
     }
-    renderCalendar(rows, today, enabled, favs);
+    // Circled games: flagged in the next 14 days (as rated here, with your favorites), then the
+    // nightly file's list further out.
+    const rowKeys = new Set(rows.map((r) => r.e.key));
+    const circle = upcomingCircled([
+      ...rows.filter((r) => r.rating?.pred?.circle?.flagged).map((r) => ({ ...r.e, reasons: r.rating.pred.circle.reasons })),
+      ...(data.circle || []).filter((c) => enabled.has(c.league) && !rowKeys.has(c.key) && passes(entryGame(c))),
+    ], today);
+    const circledKeys = new Set(circle.map((c) => c.key));
+    renderCalendar(rows, today, enabled, circle, circledKeys);
     const parts = [];
     for (const day of [...byDay.keys()].sort()) {
       const list = byDay.get(day).sort((a, b) => (b.rating?.pred?.priority ?? 0) - (a.rating?.pred?.priority ?? 0));
       const rel = dayLabel(day, today);
       const title = /^(Today|Tomorrow)$/.test(rel) ? `${rel} · ${longDayLabel(day).replace(/^\w+, /, '')}` : longDayLabel(day);
       parts.push(sectionHeader(title, `${list.length} game${list.length === 1 ? '' : 's'}`),
-        h('div', { class: 'card list' }, list.map((r) => aheadRow(r.e, r.game, r.rating))));
+        h('div', { class: 'card list' }, list.map((r) => aheadRow(r.e, r.game, r.rating, circledKeys.has(r.e.key)))));
     }
     if (!rows.length) parts.push(h('div', { class: 'empty' }, h('div', { class: 'big' }, filter === 'fav' ? 'No favorites in the next 14 days' : 'Nothing scheduled'), data.data ? 'Predictions refresh every night.' : "Predictions haven't been published yet (the nightly job writes data/predictions.json)."));
-    const circle = (data.circle || []).filter((c) => enabled.has(c.league) && (filter === 'all' || filter === c.league || (filter === 'fav' && favoriteFor({ ...entryGame(c), league: c.league }))));
     if (circle.length) {
-      parts.push(sectionHeader('Circle this one', 'further out'),
+      parts.push(sectionHeader('Circle this one', `${circle.length} coming up`),
         h('div', { class: 'card list' }, circle.map((c) => h('div', { class: 'circle-row' },
           h('div', { class: 'when' }, sportIcon(LEAGUE_BY_KEY[c.league]?.sport), `${LEAGUE_BY_KEY[c.league]?.short || c.league} · ${longDayLabel(c.day)}`),
-          h('div', { class: 'team-name' }, h('span', { class: 'circle-badge' }, '◎'), c.away && c.home ? `${c.away.short} at ${c.home.short}` : c.gpName || 'Race'),
+          h('div', { class: 'team-name' }, h('span', { class: 'circle-badge' }, '◎'), circleTitle(c)),
           h('div', { class: 'flags' }, c.reasons.join(' · '))))));
     }
     // Leagues with nothing in the next 14 days: one line each, no chip.
@@ -147,12 +156,16 @@ export function aheadView(root) {
   }
 
   render();
-  loadPredictions().then((d) => { if (!alive) return; data = d; render(); });
+  const refresh = () => loadPredictions().then((d) => { if (!alive) return; data = d; render(); });
+  refresh();
+  // Reopening the app on this screen (often the next day): drop what has passed, get new predictions.
+  const onVisible = () => { if (!document.hidden) refresh(); };
+  document.addEventListener('visibilitychange', onVisible);
   // Refresh the next two days' scoreboards so their predictions use current odds.
   for (const d of [todayKey(), addDays(todayKey(), 1), addDays(todayKey(), 2)]) {
     loadDay(d).then(() => { if (alive && data) render(); }).catch(() => {});
   }
-  return () => { alive = false; };
+  return () => { alive = false; document.removeEventListener('visibilitychange', onVisible); };
 
   /** Passes the league / favorites chip. */
   function passes(game) {
@@ -172,7 +185,7 @@ export function aheadView(root) {
     return out;
   }
 
-  function renderCalendar(rows, today, enabled, favs) {
+  function renderCalendar(rows, today, enabled, circle, circledKeys) {
     // Known games per day: the predictions window, plus any other day already loaded.
     const known = new Map();
     for (const r of rows) {
@@ -187,11 +200,14 @@ export function aheadView(root) {
     }
     const counts = countByDay([...known.entries()].flatMap(([day, list]) => list.map((r) => ({ day, value: r.rating?.value ?? null }))));
     const weeks = monthGrid(month, today, counts);
+    const circledDays = new Map();
+    for (const c of circle) circledDays.set(c.day, [...(circledDays.get(c.day) || []), circleTitle(c)]);
     const cell = (c) => {
-      const label = `${longDayLabel(c.key)}: ${c.n ? `${c.n} game${c.n === 1 ? '' : 's'}` : 'no games known'}`;
+      const circled = circledDays.get(c.key);
+      const label = `${longDayLabel(c.key)}: ${c.n ? `${c.n} game${c.n === 1 ? '' : 's'}` : 'no games known'}${circled ? `. Circle this one: ${circled.join(', ')}` : ''}`;
       return h('button', {
         class: 'cal-cell', type: 'button', 'aria-label': label, 'aria-pressed': String(picked === c.key),
-        'data-out': c.inMonth ? null : 'true', 'data-today': c.isToday ? 'true' : null, 'data-past': c.past ? 'true' : null,
+        'data-out': c.inMonth ? null : 'true', 'data-today': c.isToday ? 'true' : null, 'data-past': c.past ? 'true' : null, 'data-circled': circled ? 'true' : null,
         onclick: () => pick(c.key, today),
       },
       h('span', { class: 'cal-date' }, c.date),
@@ -209,8 +225,9 @@ export function aheadView(root) {
       h('div', { class: 'cal-grid', role: 'grid' },
         WEEKDAYS.map((d) => h('div', { class: 'cal-wd', 'aria-hidden': 'true' }, d)),
         weeks.flat().map(cell)),
+      circledDays.size ? h('p', { class: 'cal-note cal-key tiny' }, h('i', { 'aria-hidden': 'true' }), 'Day with a Circle this one game') : null,
       h('p', { class: 'cal-note tiny' }, 'Counts and dots (best predicted rating) cover the next 14 days. Tap any day to see its games.'));
-    renderDay(known, today, enabled, favs);
+    renderDay(known, today, circledKeys);
   }
 
   function pick(dayKey, today) {
@@ -221,7 +238,7 @@ export function aheadView(root) {
     if (picked) requestAnimationFrame(() => dayPanel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }));
   }
 
-  function renderDay(known, today, enabled) {
+  function renderDay(known, today, circledKeys) {
     if (!picked) { fill(dayPanel); return; }
     const rel = dayLabel(picked, today);
     const title = /^(Today|Tomorrow)$/.test(rel) ? `${rel} · ${longDayLabel(picked).replace(/^\w+, /, '')}` : longDayLabel(picked);
@@ -240,6 +257,6 @@ export function aheadView(root) {
     }
     const sorted = [...list].sort((a, b) => (b.rating?.pred?.priority ?? b.rating?.value ?? 0) - (a.rating?.pred?.priority ?? a.rating?.value ?? 0));
     fill(dayPanel, sectionHeader(title, `${sorted.length} game${sorted.length === 1 ? '' : 's'}`),
-      h('div', { class: 'card list' }, sorted.map((r) => aheadRow(r.e, r.game, r.rating))));
+      h('div', { class: 'card list' }, sorted.map((r) => aheadRow(r.e, r.game, r.rating, circledKeys.has(r.e.key)))));
   }
 }

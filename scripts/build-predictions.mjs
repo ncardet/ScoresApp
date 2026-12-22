@@ -18,7 +18,7 @@ import { ADAPTERS } from '../site/js/adapters/index.js';
 import { getJson, mapLimit } from '../site/js/adapters/espn/client.js';
 import { parseOdds } from '../site/js/adapters/espn/parse.js';
 import { LEAGUE_BY_KEY, OPTIONAL_LEAGUES } from '../site/js/core/leagues.js';
-import { addDays, todayKey, ptParts, ptDateKey } from '../site/js/core/time.js';
+import { addDays, todayKey, ptDateKey } from '../site/js/core/time.js';
 import { predictGame, PREDICTION_VERSION, isPlayoff } from '../site/js/predict/index.js';
 import { simulateSeason, standingsFrom, countsInStandings, FORMATS, seededRng } from '../site/js/predict/simulate.js';
 import { poolPartners } from '../site/js/predict/elo.js';
@@ -43,8 +43,8 @@ function setOutput(name, value) {
 }
 
 export async function shouldRun(now = new Date(), path = `${OUT}/predictions.json`) {
-  const { hour } = ptParts(now);
-  if (hour < 1 || hour > 4) return { run: false, why: `It is ${hour}:00 in Los Angeles; predictions run 1-4 am.` };
+  // No time-of-day check: GitHub can start scheduled runs many hours late, and a 1-4 am window
+  // once skipped every run for 19 days. The first run of the Pacific day builds the file.
   try {
     const prev = JSON.parse(await readFile(path, 'utf8'));
     if (prev.date === todayKey(now) && prev.scheduled) return { run: false, why: 'Already generated today.' };

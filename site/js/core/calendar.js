@@ -56,3 +56,17 @@ export function countByDay(rows) {
   }
   return out;
 }
+
+/**
+ * "Circle this one" games still to come, soonest first and once each. The nightly file can be a day
+ * or more old, so a game drops off once its day has passed or it has started.
+ * @param {{key: string, day: string, start: string}[]} entries
+ */
+export function upcomingCircled(entries, today, now = Date.now()) {
+  const byKey = new Map();
+  for (const c of entries) {
+    if (byKey.has(c.key) || c.day < today || Date.parse(c.start) <= now) continue;
+    byKey.set(c.key, c);
+  }
+  return [...byKey.values()].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}

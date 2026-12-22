@@ -571,6 +571,8 @@ input[type="search"], select.input {
 .cal-cell[data-past] .cal-date { color: var(--text-3); }
 .cal-cell[data-today] { border-color: var(--text); }
 .cal-cell[aria-pressed="true"] { background: var(--wasabi); color: var(--on-wasabi); border-color: var(--text); }
+.cal-cell[data-circled] { border-color: var(--circle); box-shadow: 0 0 0 1px var(--circle); }
+.cal-cell[data-circled][data-today], .cal-cell[data-circled][aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 2.5px var(--circle); }
 .cal-cell[aria-pressed="true"] .cal-date, .cal-cell[aria-pressed="true"] .cal-n { color: var(--on-wasabi); }
 .cal-cell:active { transform: scale(0.95); }
 .cal-date { font: 800 15px/1 var(--font-cond); font-variant-numeric: tabular-nums; }
@@ -582,6 +584,8 @@ input[type="search"], select.input {
 .cal-dot[data-band="great"] { --c: var(--great); }
 .cal-dot[data-band="dull"] { --c: var(--dull); }
 .cal-note { margin: 8px 2px 0; }
+.cal-key { display: flex; align-items: center; gap: 6px; }
+.cal-key i { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 3px solid var(--circle); }
 .cal-day:not(:empty) { margin-top: 4px; }
 .empty-card { padding: 18px 16px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .cal-cell:active { transform: none; } }

@@ -917,3 +917,17 @@ at least a month. The before/after numbers are in `reports/excitement-v2.md`.
   at 85+ (46 vs 45) and a better 2016 WS G7 (88 vs 80), but SB LI is lower (90 vs 98) and US leagues
   have more Greats. What changes most is live: ratings now react to suspense and pressure in the
   game in front of you. v1 is one tap away in Settings.
+
+## Circle this one, kept current (v1.5, December 2026)
+
+- **Why it showed past dates.** The nightly predictions job only built its file between 1 and 4 am
+  Pacific. From Dec 4 GitHub started the scheduled runs 6-15 hours late, so every run skipped itself
+  (and still reported success) and the file stayed at Dec 3. The job now has no time window: the
+  first run of each Pacific day builds the file.
+- **The app doesn't trust the file's age.** `upcomingCircled()` drops a circled game once its day has
+  passed or it has started, and Look Ahead refreshes when the app is reopened on that screen.
+- **The list is every circled game still to come.** It used to hold only games more than 14 days
+  out, so a game vanished from it just as it got close.
+- **Yellow outline** (`--circle`) on calendar days with a circled game, up to 60 days out. It follows
+  the league and favorites chips. Today and the tapped day keep their dark border with the yellow
+  around it. The day's label for screen readers names the games.
