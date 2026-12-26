@@ -1,11 +1,396 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-26",
   "note": "Broadcasters ESPN listed that config/services.js does not map. Local channels show as \"Not on your services (local TV)\"; youtubeLike names are treated as free YouTube until mapped.",
   "names": {
     "ABTV": {
-      "days": 5,
+      "days": 6,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "BlazerVision": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Blues App": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "BN+": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Bucks App": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "CARNHL": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "CBJNHL": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "CHSN": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "ClipperVision": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "DAZN (YES)": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "DAZN MEM": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "DSN": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "GCSEN": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Jazz+": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "KFAA-TV": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "KJZZ-TV": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "KSBI": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "KUNP 16": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Mammoth+": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "MavsTV": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "MINNHL": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "MNMT": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba",
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "MSGSN": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "MyMi": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "NBC Sports BA": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "Pelicans.com": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Prime Video (Local)": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Scripps Sports": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "Spectrum Sports Net": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "Spectrum Sports Net +": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
+    "Suns Live": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Thunder App": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nba"
+      ],
+      "markets": [
+        "home",
+        "away"
+      ]
+    },
+    "Utah 16": {
+      "days": 6,
+      "firstSeen": "2026-12-02",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -49,106 +434,10 @@
         "national"
       ]
     },
-    "BlazerVision": {
+    "DAZN CLE": {
       "days": 5,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "Blues App": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "BN+": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "Bucks App": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "CARNHL": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "CBJNHL": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "CHSN": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "ClipperVision": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "DAZN (YES)": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nba"
       ],
@@ -157,69 +446,10 @@
         "home"
       ]
     },
-    "DAZN MEM": {
+    "DAZN SAS": {
       "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "DSN": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "GCSEN": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home"
-      ]
-    },
-    "Jazz+": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "KFAA-TV": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "KJZZ-TV": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "firstSeen": "2026-12-03",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nba"
       ],
@@ -240,34 +470,10 @@
         "away"
       ]
     },
-    "KSBI": {
+    "MSG": {
       "days": 5,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "KUNP 16": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "Mammoth+": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -276,22 +482,10 @@
         "away"
       ]
     },
-    "MavsTV": {
+    "MSGB": {
       "days": 5,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "MINNHL": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -300,69 +494,10 @@
         "home"
       ]
     },
-    "MNMT": {
+    "NESN": {
       "days": 5,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba",
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "MSGSN": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "MyMi": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "NBC Sports BA": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away"
-      ]
-    },
-    "Pelicans.com": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home"
-      ]
-    },
-    "Prime Video (Local)": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -371,100 +506,15 @@
         "away"
       ]
     },
-    "Scripps Sports": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "Spectrum Sports Net": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "Spectrum Sports Net +": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "Suns Live": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "Thunder App": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "Utah 16": {
-      "days": 5,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
-        "away"
-      ]
-    },
-    "DAZN CLE": {
+    "DAZN IND": {
       "days": 4,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nba"
       ],
       "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "DAZN SAS": {
-      "days": 4,
-      "firstSeen": "2026-12-03",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away",
-        "home"
+        "away"
       ]
     },
     "Disney+": {
@@ -489,10 +539,10 @@
         "national"
       ]
     },
-    "MSG": {
+    "MSG2": {
       "days": 4,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "firstSeen": "2026-12-18",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -501,22 +551,10 @@
         "away"
       ]
     },
-    "MSGB": {
+    "NBC Sports Phil": {
       "days": 4,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
-      ]
-    },
-    "NESN": {
-      "days": 4,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "firstSeen": "2026-12-18",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nhl"
       ],
@@ -536,6 +574,41 @@
         "national"
       ]
     },
+    "SECN+": {
+      "days": 4,
+      "firstSeen": "2026-12-18",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "mcbb",
+        "wcbb"
+      ],
+      "markets": [
+        "national"
+      ]
+    },
+    "Tele": {
+      "days": 4,
+      "firstSeen": "2026-12-18",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "epl"
+      ],
+      "markets": [
+        "national"
+      ]
+    },
+    "The Spot - MTN": {
+      "days": 4,
+      "firstSeen": "2026-12-18",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "away",
+        "home"
+      ]
+    },
     "ACCNX": {
       "days": 3,
       "firstSeen": "2026-12-18",
@@ -548,10 +621,10 @@
         "national"
       ]
     },
-    "DAZN IND": {
+    "DAZN MIN": {
       "days": 3,
       "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
         "nba"
       ],
@@ -592,26 +665,14 @@
         "away"
       ]
     },
-    "MSG2": {
+    "NBA League Pass": {
       "days": 3,
-      "firstSeen": "2026-12-18",
-      "lastSeen": "2026-12-20",
+      "firstSeen": "2026-12-19",
+      "lastSeen": "2026-12-26",
       "leagues": [
-        "nhl"
+        "nba"
       ],
       "markets": [
-        "home"
-      ]
-    },
-    "NBC Sports Phil": {
-      "days": 3,
-      "firstSeen": "2026-12-18",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "home",
         "away"
       ]
     },
@@ -627,39 +688,15 @@
         "national"
       ]
     },
-    "SECN+": {
-      "days": 3,
-      "firstSeen": "2026-12-18",
-      "lastSeen": "2026-12-20",
+    "Arizona's Family CBS5": {
+      "days": 2,
+      "firstSeen": "2026-12-20",
+      "lastSeen": "2026-12-26",
       "leagues": [
-        "mcbb",
-        "wcbb"
+        "nba"
       ],
       "markets": [
-        "national"
-      ]
-    },
-    "Tele": {
-      "days": 3,
-      "firstSeen": "2026-12-18",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "epl"
-      ],
-      "markets": [
-        "national"
-      ]
-    },
-    "The Spot - MTN": {
-      "days": 3,
-      "firstSeen": "2026-12-18",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nhl"
-      ],
-      "markets": [
-        "away",
-        "home"
+        "away"
       ]
     },
     "BallerTV": {
@@ -671,17 +708,6 @@
       ],
       "markets": [
         "home"
-      ]
-    },
-    "DAZN MIN": {
-      "days": 2,
-      "firstSeen": "2026-12-02",
-      "lastSeen": "2026-12-03",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away"
       ]
     },
     "KSTP": {
@@ -717,17 +743,6 @@
         "away"
       ]
     },
-    "NBA League Pass": {
-      "days": 2,
-      "firstSeen": "2026-12-19",
-      "lastSeen": "2026-12-20",
-      "leagues": [
-        "nba"
-      ],
-      "markets": [
-        "away"
-      ]
-    },
     "ABC32": {
       "days": 1,
       "firstSeen": "2026-12-18",
@@ -739,12 +754,12 @@
         "away"
       ]
     },
-    "Arizona's Family CBS5": {
+    "Altitude 2 Sports": {
       "days": 1,
-      "firstSeen": "2026-12-20",
-      "lastSeen": "2026-12-20",
+      "firstSeen": "2026-12-26",
+      "lastSeen": "2026-12-26",
       "leagues": [
-        "nba"
+        "nhl"
       ],
       "markets": [
         "away"
@@ -767,6 +782,28 @@
       "lastSeen": "2026-12-20",
       "leagues": [
         "nba"
+      ],
+      "markets": [
+        "home"
+      ]
+    },
+    "KTTV": {
+      "days": 1,
+      "firstSeen": "2026-12-26",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
+      ],
+      "markets": [
+        "home"
+      ]
+    },
+    "WRAL-TV": {
+      "days": 1,
+      "firstSeen": "2026-12-26",
+      "lastSeen": "2026-12-26",
+      "leagues": [
+        "nhl"
       ],
       "markets": [
         "home"
