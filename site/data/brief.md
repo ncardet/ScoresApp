@@ -1,53 +1,51 @@
-# Sideline brief — Saturday, December 26
+# Sideline brief — Monday, December 28
 
-_Generated 2026-12-26 9:51 AM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
+_Generated 2026-12-28 3:00 PM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
 
 ## Today's top games
 
-1. **55 OK** (live) · ★ EPL · Hull vs Liverpool · 21' · NBC (YouTube TV, Peacock)
-   4 shots in the last 15 minutes · Tied right now
-2. **56 OK** (likely 44–68 · 4% chance of Great) · NBA · Suns at Mavericks · 5:00 PM PT · NBA TV (YouTube TV)
-   Coin-flip line (DAL −2.5) · Playoff race on the line for Mavericks (±9% odds)
-3. **53 OK** (likely 41–65 · 4% chance of Great) · ★ NHL · Mammoth at Kings · 7:00 PM PT · ESPN+ (YouTube TV)
-   Toss-up (UTA 53%) · Playoff race on the line for Mammoth (±9% odds)
-4. **54 OK** (likely 42–66 · 5% chance of Great) · NHL · Lightning at Panthers · 3:00 PM PT · ESPN+ (YouTube TV)
-   Toss-up (FLA 51%) · Two good teams by rating · Playoff race on the line for Panthers (±6% odds)
-5. **52 OK** (likely 41–64 · 3% chance of Great) · EPL · Newcastle vs Man City · 12:00 PM PT · NBC (YouTube TV, Peacock)
-   Two top-10 teams by rating · Goals expected (over/under 3.5)
+1. **56 OK** (likely 44–68 · 4% chance of Great) · NBA · Timberwolves at Nuggets · 7:30 PM PT · NBC (YouTube TV, Peacock)
+   Close line (DEN −6.5) · Two top-10 teams by rating · Playoff race on the line for Timberwolves (±13% odds)
+2. **52 OK** (likely 40–63 · 2% chance of Great) · ★ NHL · Kings at Canucks · 6:30 PM PT · ESPN+ (YouTube TV)
+3. **53 OK** (likely 41–65 · 4% chance of Great) · NHL · Oilers at Capitals · 4:00 PM PT · ESPN+ (YouTube TV)
+   Two good teams by rating
+4. **52 OK** (likely 41–64 · 3% chance of Great) · NBA · Cavaliers at Celtics · 5:00 PM PT · NBC (YouTube TV, Peacock)
+   Two good teams by rating
+5. **63 OK** (live) · CFB · Duke at Arizona · 9:41 - 2nd · Not on your services
+   1 4th-down try in the last 10 minutes · Tied right now · The Onion Holiday Bowl
 
 ## Favorites today
 
-- ★ Liverpool · EPL · Hull vs Liverpool · 21' · NBC (YouTube TV, Peacock) · live 55 (OK)
-- ★ LA Kings · NHL · Mammoth at Kings · 7:00 PM PT · ESPN+ (YouTube TV) · predicted 53 (likely 41–65)
+- ★ LA Kings · NHL · Kings at Canucks · 6:30 PM PT · ESPN+ (YouTube TV) · predicted 52 (likely 40–63)
 
 ## Sleeper
 
-NHL · Devils at Sabres · 4:00 PM PT · ESPN+ (YouTube TV): 4% chance of Great (predicted 53, likely 41–65). Two top-10 teams by rating.
+NHL · Red Wings at Sabres · 4:00 PM PT · ESPN+ (YouTube TV): 3% chance of Great (predicted 53, likely 41–65). Toss-up (BUF 53%).
 
 ## Skip
 
-NFL · Commanders at Vikings · 5:00 PM PT: Dead rubber: both eliminated (predicted 47, 60% chance of Dull).
+MCBB · Incarnate Word at Arizona · 6:00 PM PT: Arizona −36.5: blowout risk (predicted 34, 96% chance of Dull).
 
-## Worth a replay (Friday, December 25)
+## Worth a replay (Sunday, December 27)
 
-1. **82 Good** (final) · NFL · Bills at Broncos · Bills 24, Broncos 20
-   Decided in the final moments · One play swung it 42% · Wild momentum swings
-2. **64 OK** (final) · NBA · Spurs at Knicks · Spurs 93, Knicks 91
-   Decided in the final moments · Victor Wembanyama: 41 points · 1 lead change and 2 ties, 1 in the 4th quarter
-3. **56 OK** (final) · NBA · Thunder at Timberwolves · Thunder 114, Timberwolves 107
-   16 lead changes and 12 ties · Decided before the 4th quarter
-4. **55 OK** (final) · NFL · Packers at Bears · Packers 19, Bears 21
-   Decided in the 4th quarter · Close for much of the 4th quarter · 2 lead changes and 1 tie
-5. **51 OK** (final) · NFL · Rams at Seahawks · Rams 13, Seahawks 20
-   Close for much of the 4th quarter · 1 lead change and 1 tie
+1. **93 Great** (final) · NBA · Timberwolves at Warriors · Timberwolves 104, Warriors 105
+   Decided in the final moments · One play swung it 48% · Wild momentum swings
+2. **78 Good** (final) · NHL · Oilers at Blue Jackets · Oilers 4, Blue Jackets 3 (OT)
+   Overtime · One play swung it 52% · 3rd period within a goal
+3. **77 Good** (final) · NFL · Chargers at Dolphins · Chargers 22, Dolphins 20
+   Decided in the final moments · One play swung it 56% · Wild momentum swings
+4. **74 Good** (final) · NBA · Jazz at Kings · Jazz 122, Kings 117
+   Decided in the final moments · One play swung it 35% · 11 lead changes and 4 ties, 13 in the 4th quarter
+5. **74 Good** (final) · NHL · Stars at Canadiens · Stars 2, Canadiens 3 (OT)
+   Overtime · One play swung it 48% · 3rd period within a goal
 
 ## Coming up
 
-- ◎ NBA · Monday, December 28 · Timberwolves at Nuggets: Two top-20% teams · Big standings stakes
-- ◎ NBA · Thursday, December 31 · Nuggets at Timberwolves: Two top-20% teams · Big standings stakes
-- ◎ L1 · Friday, January 15 · Marseille vs Lille: Two top-20% teams · Big standings stakes
-- ◎ NBA · Saturday, January 30 · Nuggets at Thunder: Two top-20% teams · Big standings stakes
-- ◎ NBA · Tuesday, February 2 · Thunder at Nuggets: Two top-20% teams · Big standings stakes
-- ◎ NBA · Friday, February 12 · Nuggets at Lakers: Two top-20% teams · Favorite vs a quality opponent
+- ◎ Serie A · Saturday, January 9 · AS Roma vs Milan: Two top-20% teams · Big standings stakes
+- ◎ NBA · Wednesday, January 27 · Nuggets at Timberwolves: Two top-20% teams · Big standings stakes
+- ◎ EPL · Sunday, January 31 · Man City vs Arsenal: Two top-20% teams · Big standings stakes
+- ◎ WSL · Sunday, February 14 · Man City vs Man Utd: Two top-20% teams · Big standings stakes
+- ◎ LIGA F · Sunday, February 21 · Real Madrid vs Barcelona: Two top-20% teams · Big standings stakes
+- ◎ WCBB · Thursday, February 25 · UCLA at USC: Rivalry · Favorite vs a quality opponent
 
 Open the app: https://ncardet.github.io/ScoresApp/
