@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Morning brief: writes site/data/brief.json, site/data/brief.md and site/data/ratings/<yesterday>.json.
 //
-//   node scripts/build-brief.mjs            # only runs 4:00-9:59 am Pacific, once per day
+//   node scripts/build-brief.mjs            # runs once per Pacific day, from 4:00 am on
 //   node scripts/build-brief.mjs --force    # run now regardless
 //   node scripts/build-brief.mjs --force --date 2026-11-27
 //
 // GitHub Actions cron runs in UTC, so the workflow schedules two runs (12:50 and 13:50 UTC);
-// this script exits early unless it is morning in Los Angeles and today's brief is missing,
-// which makes it daylight-saving-proof. See BRIEF_FEED.md for the schema.
+// this script exits early if it is before 4 am in Los Angeles or today's brief already exists,
+// which makes it daylight-saving-proof. GitHub can start runs hours late: a late brief still publishes. See BRIEF_FEED.md for the schema.
 //
 // Schema 2 (pre-game predictions): the window is games starting 7 am today to 3 am tomorrow PT;
 // top games are ranked by Watch Priority (at most 2 per league); plus Sleeper, Skip and Coming up.
@@ -45,10 +45,10 @@ function setOutput(name, value) {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
 }
 
-/** Morning window in Los Angeles, and today's brief not already written. */
+/** From 4 am in Los Angeles on (late is better than never), and today's brief not already written. */
 export async function shouldRun(now = new Date(), existingPath = `${OUT}/brief.json`) {
   const { hour } = ptParts(now);
-  if (hour < 4 || hour > 9) return { run: false, why: `It is ${hour}:00 in Los Angeles; the brief runs 4-9 am.` };
+  if (hour < 4) return { run: false, why: `It is ${hour}:00 in Los Angeles; the brief runs from 4 am.` };
   try {
     const prev = JSON.parse(await readFile(existingPath, 'utf8'));
     if (prev.date === todayKey(now) && prev.scheduled) return { run: false, why: `Today's brief (${prev.date}) already exists.` };

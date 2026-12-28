@@ -1,4 +1,7 @@
 // Time zone, where-to-watch and parsing helpers (no network).
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ptDateKey, addDays, formatTime, dayLabel, clockToSeconds } from '../site/js/core/time.js';
@@ -85,10 +88,17 @@ test('morning brief gate is daylight-saving-proof', async () => {
   // Summer (PDT, UTC-7): 12:50 UTC = 5:50 am -> run; 13:50 UTC = 6:50 am -> run.
   assert.equal((await shouldRun(new Date('2026-07-10T12:50:00Z'), none)).run, true);
   assert.equal((await shouldRun(new Date('2026-07-10T13:50:00Z'), none)).run, true);
-  // Afternoon in LA -> skip.
-  assert.equal((await shouldRun(new Date('2026-07-10T21:00:00Z'), none)).run, false);
-  // Night before (11 pm PT) -> skip.
-  assert.equal((await shouldRun(new Date('2026-07-11T06:00:00Z'), none)).run, false);
+  // GitHub started the run hours late (2 pm in LA) -> still run.
+  assert.equal((await shouldRun(new Date('2026-07-10T21:00:00Z'), none)).run, true);
+  // Today's brief is already there -> skip; yesterday's -> run.
+  const dir = await mkdtemp(join(tmpdir(), 'brief-'));
+  const file = join(dir, 'brief.json');
+  await writeFile(file, JSON.stringify({ date: '2026-07-10', scheduled: true }));
+  assert.equal((await shouldRun(new Date('2026-07-10T21:00:00Z'), file)).run, false);
+  assert.equal((await shouldRun(new Date('2026-07-11T21:00:00Z'), file)).run, true);
+  await rm(dir, { recursive: true });
+  // Before 4 am in LA -> skip.
+  assert.equal((await shouldRun(new Date('2026-07-11T10:00:00Z'), none)).run, false);
 });
 
 test('brief v2: top 5 by Watch Priority, at most 2 per league; skip is never a pick; sleeper outside the top', async () => {

@@ -34,7 +34,7 @@ morning-brief feed, and free data sources (ESPN's public site API, plus OpenF1 f
   carry it and what's missing.
 - **Standings:** every league; NFL/NBA/NHL/MLB playoff pictures with the cut line; postseason
   brackets, March Madness and UCL/UEL knockouts when active; F1 drivers and constructors.
-- **Morning brief:** `data/brief.json` + `data/brief.md`, refreshed daily before 6:45 am PT. See
+- **Morning brief:** `data/brief.json` + `data/brief.md`, refreshed daily, aimed at before 6:45 am PT (later when GitHub starts the job late). See
   [BRIEF_FEED.md](BRIEF_FEED.md).
 - **Appearance:** a bold, outlined, Ball.app-inspired look in the "Wasabi and Nori" palette, in
   light and dark. **Settings → Appearance** picks System (follows the phone, switching live), Light
@@ -102,7 +102,7 @@ Behind a corporate HTTPS proxy, run Node scripts with `NODE_USE_ENV_PROXY=1`.
    `https://<user>.github.io/<repo>/`.
 4. **Actions → Nightly predictions → Run workflow** once, then **Actions → Morning brief → Run
    workflow**, to publish the first `predictions.json` and `brief.json`. After that both run by
-   themselves (predictions ~2 am PT, brief before 6:45 am PT).
+   themselves (scheduled for ~2 am PT and ~5 am PT, but GitHub can start them hours late).
 5. On your iPhone, open the site in Safari, tap **Share → Add to Home Screen**. iOS keeps the icon
    from when the app was added, so after an icon change, remove the app from the Home Screen and
    add it again to see the new icon.
@@ -110,11 +110,12 @@ Behind a corporate HTTPS proxy, run Node scripts with `NODE_USE_ENV_PROXY=1`.
 Workflows:
 
 - `deploy.yml`: runs on every push to `main`.
-- `predictions.yml`: runs at 09:37 and 10:37 UTC; the script only works between 1 and 4 am Pacific.
+- `predictions.yml`: runs at 09:37 and 10:37 UTC; the first run of each Pacific day
+  builds the file, however late it starts.
   It caches season schedules between runs (actions/cache), commits `predictions.json` and the Elo
   files, and redeploys.
-- `brief.yml`: runs at 12:50 and 13:50 UTC. The script only works between 4 and 9 am Pacific, so
-  daylight saving is handled. It commits the brief and redeploys.
+- `brief.yml`: runs at 12:50 and 13:50 UTC. The first run after 4 am Pacific
+  each day writes the brief, however late it starts. It commits the brief and redeploys.
 - `backfill.yml`: manual. Recalibrates ratings; run it once a season.
 
 ## Configuration

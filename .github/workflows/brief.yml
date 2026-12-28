@@ -1,6 +1,6 @@
-# Morning brief: writes site/data/brief.json + brief.md before 6:45 am Pacific, commits them and
-# redeploys Pages. Cron is UTC, so it is scheduled twice; the script itself exits unless it is
-# 4-9 am in Los Angeles and today's brief is missing (daylight-saving-proof):
+# Morning brief: writes site/data/brief.json + brief.md, commits them and redeploys Pages. Cron is
+# UTC, so it is scheduled twice; the script itself exits before 4 am in Los Angeles or once today's
+# brief exists (daylight-saving-proof). GitHub can start runs hours late; a late brief still publishes:
 #   12:50 UTC = 4:50 PST / 5:50 PDT   (normal run)
 #   13:50 UTC = 5:50 PST / 6:50 PDT   (backup if the first was delayed or failed)
 # The daily commit also keeps the repo "active", so GitHub never auto-disables this schedule.

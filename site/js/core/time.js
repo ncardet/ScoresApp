@@ -20,8 +20,8 @@ export function ptDateKey(date = new Date()) {
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
 }
 
-export function todayKey() {
-  return ptDateKey(new Date());
+export function todayKey(now = new Date()) {
+  return ptDateKey(now);
 }
 
 /** Shift a date key by whole days (calendar arithmetic, DST-safe). */

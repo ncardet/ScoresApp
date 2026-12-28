@@ -336,8 +336,9 @@ Newest at the bottom of each section.
 
 ## Brief
 
-- Scheduled at 12:50 and 13:50 UTC. The script runs only between 4 and 9 am Los Angeles time and only
+- Scheduled at 12:50 and 13:50 UTC. The script runs only from 4 am Los Angeles time on and only
   if today's brief is missing, which handles daylight saving and a delayed or failed first run.
+  (It stopped at 9 am until v1.6; GitHub's late starts then meant no brief at all on most days.)
   The daily commit also counts as repository activity, so GitHub never auto-disables the schedule
   after 60 quiet days.
 - "Today's top games" excludes games that have already finished by brief time. Live games are ranked
@@ -931,3 +932,12 @@ at least a month. The before/after numbers are in `reports/excitement-v2.md`.
 - **Yellow outline** (`--circle`) on calendar days with a circled game, up to 60 days out. It follows
   the league and favorites chips. Today and the tapped day keep their dark border with the yellow
   around it. The day's label for screen readers names the games.
+
+## Late briefs publish, and deploys unblocked (v1.6, December 2026)
+
+- **The brief publishes whenever its first run of the day starts,** from 4 am Pacific on. Finished
+  games were already left out of the picks, so a midday brief only recommends what's still to come.
+- **Deploys were blocked Dec 23-27.** `todayKey(now)` ignored its argument and always used the real
+  date, so a new test with fixed dates passed only on the day it was written. The nightly jobs
+  committed fresh data, but the deploy's test step failed and the site stayed at Dec 22.
+  `todayKey` now honours the argument, and the suite was run with the clock moved forward.
