@@ -1,54 +1,45 @@
-# Sideline brief — Wednesday, December 30
+# Sideline brief — Thursday, December 31
 
-_Generated 2026-12-30 12:01 PM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
+_Generated 2026-12-31 12:14 PM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
 
 ## Today's top games
 
-1. **62 OK** (live) · EPL · Fulham vs Arsenal · 31' · Peacock
-   7 shots in the last 15 minutes · Big momentum swings · Tied right now
-2. **58 OK** (likely 46–69 · 6% chance of Great) · ★ MCBB · USC at Purdue · 3:00 PM PT · Big Ten Network (YouTube TV)
-   Coin-flip line (PUR −2.5) · Two good teams by rating · Two slow-paced teams
-3. **62 OK** (live) · EPL · Coventry vs Brentford · 31' · Peacock
-   Tied right now · High-scoring (2 goals) · 1 tie
-4. **60 OK** (likely 49–71 · 5% chance of Great) · CFB · Miami at Utah · 4:30 PM PT · TNT (YouTube TV, HBO Max)
-   Two top-5 teams by rating · Coin-flip line (UTAH −1.5) · Both ranked in the AP top 10 · High total (61.5)
-5. **52 OK** (likely 40–64 · 3% chance of Great) · ★ NHL · Maple Leafs at Kings · 7:00 PM PT · ESPN+ (YouTube TV)
-   Playoff race on the line for Kings (±10% odds)
+1. **58 OK** (likely 46–69 · 4% chance of Great) · NBA · Nuggets at Timberwolves · 1:00 PM PT · Prime Video
+   Coin-flip line (DEN −1.5) · Two top-10 teams by rating · Playoff race on the line for Nuggets (±12% odds)
+2. **60 OK** (live) · CFB · Florida at Nebraska · 2:14 - 4th · ESPN (YouTube TV)
+   One-score game · FLA has the ball · 2:14 left · ReliaQuest Bowl · 3 lead changes
+3. **59 OK** (likely 48–69 · 7% chance of Great) · WCBB · Oklahoma at Ole Miss · 5:00 PM PT · ESPN2 (YouTube TV)
+   Two top-5 teams by rating · Ranked matchup (No. 22 vs No. 24) · Two up-tempo teams · Close line (OU −5.5)
+4. **58 OK** (live) · NHL · Canadiens at Lightning · 14:44 - 2nd · ESPN+ (YouTube TV)
+   Within a goal right now · Playoff race on the line for Canadiens (±12% odds) · 1 lead change and 1 tie
+5. **58 OK** (live) · CFB · SMU at UCLA · 6:23 - 2nd · CBS (YouTube TV)
+   SMU in opponent territory · Old El Paso Sun Bowl · Two good teams by rating
 
 ## Favorites today
 
-- ★ Liverpool · EPL · Aston Villa vs Liverpool · 12:15 PM PT · Universo (YouTube TV, Peacock) · predicted 53 (likely 41–64)
-- ★ USC Trojans (men) · MCBB · USC at Purdue · 3:00 PM PT · Big Ten Network (YouTube TV) · predicted 58 (likely 46–69)
-- ★ LA Kings · NHL · Maple Leafs at Kings · 7:00 PM PT · ESPN+ (YouTube TV) · predicted 52 (likely 40–64)
+- ★ USC Trojans · CFB · USC at Ole Miss · 12:45 PM PT · ESPN (YouTube TV) · predicted 52 (likely 41–63)
+- ★ Los Angeles Lakers · NBA · Lakers at Pelicans · 5:00 PM PT · Not on your services (local TV) · predicted 47 (likely 35–59)
 
 ## Sleeper
 
-WCBB · Minnesota at Maryland · 1:00 PM PT · Not on your services: 6% chance of Great (predicted 58, likely 48–69). Two top-5 teams by rating · Ranked matchup (No. 10 vs No. 21) · Two up-tempo teams · Close line (MD −5.5).
+NHL · Avalanche at Mammoth · 3:00 PM PT · TNT (YouTube TV, HBO Max): 6% chance of Great (predicted 54, likely 42–66). Toss-up (COL 54%) · Two good teams by rating · Playoff race on the line for Mammoth (±9% odds).
 
 ## Skip
 
-MCBB · Duke at Georgia Tech · 4:30 PM PT: Duke −20.5: blowout risk (predicted 36, 92% chance of Dull).
+NFL · Ravens at Bengals · 5:15 PM PT: Bengals −10.5: blowout risk (predicted 48, 55% chance of Dull).
 
-## Worth a replay (Tuesday, December 29)
+## Worth a replay (Wednesday, December 30)
 
-1. **89 Great** (final) · WCBB · Washington at Nebraska · Washington 75, Nebraska 73
-   Decided in the final moments · Go-ahead score in the final seconds · Upset: the underdog won
-2. **88 Great** (final) · NHL · Predators at Lightning · Predators 5, Lightning 4 (SO)
-   Overtime · Shootout · One play swung it 52%
-3. **75 Good** (final) · MCBB · San Diego St at UCLA · San Diego St 84, UCLA 85
-   Decided in the final moments · Go-ahead score in the final seconds · One play swung it 50%
-4. **69 Good** (final) · NBA · Clippers at Pacers · Clippers 118, Pacers 120
-   Came back from 23 down · Decided in the final moments · Go-ahead score in the final seconds
-5. **66 Good** (final) · NBA · Bulls at Hawks · Bulls 111, Hawks 112
-   Decided in the final moments · Big momentum swings · 5 lead changes and 7 ties, 7 in the 4th quarter
+1. **100 Great** (final) · WCBB · TCU at Iowa State · TCU 75, Iowa State 84 (2OT)
+   2 overtimes · Upset: the underdog won · One play swung it 50%
+2. **93 Great** (final) · WCBB · Minnesota at Maryland · Minnesota 81, Maryland 84
+   Decided in the final moments · Go-ahead score in the final seconds · One play swung it 51%
+3. **88 Great** (final) · NBA · Rockets at Warriors · Rockets 105, Warriors 106
+   Decided in the final moments · Wild momentum swings · One play swung it 38%
 
 ## Coming up
 
-- ◎ Serie A · Saturday, January 9 · AS Roma vs Milan: Two top-20% teams · Big standings stakes
-- ◎ WCBB · Friday, January 15 · Minnesota at USC: Both AP top 10 · Favorite vs a quality opponent
-- ◎ ERE · Sunday, February 28 · Ajax vs Feyenoord: Two top-20% teams · Rivalry
-- ◎ LIGA · Sunday, February 28 · Athletic vs Barcelona: Two top-20% teams · Rivalry
-- ◎ LIGA · Sunday, February 28 · Betis vs Villarreal: Two top-20% teams · Big standings stakes
-- ◎ Serie A · Sunday, February 28 · Como vs Milan: Two top-20% teams · Big standings stakes
+- ◎ BUN · Saturday, February 27 · Freiburg vs Leverkusen: Two top-20% teams · Big standings stakes
+- ◎ NHL · Monday, March 1 · Ducks at Kings: Big standings stakes · Rivalry
 
 Open the app: https://ncardet.github.io/ScoresApp/
