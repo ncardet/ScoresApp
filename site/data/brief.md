@@ -1,49 +1,56 @@
-# Sideline brief — Friday, January 1
+# Sideline brief — Saturday, January 2
 
-_Generated 2027-01-01 12:31 PM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
+_Generated 2027-01-02 10:44 AM PT. Games starting 7:00 AM today to 3:00 AM tomorrow, Pacific._
 
 ## Today's top games
 
-1. **62 OK** (live) · NHL · Panthers at Predators · 8:13 - 2nd · ESPN+ (YouTube TV)
-   Within a goal right now · High-scoring (5 goals) · 2 ties
-2. **58 OK** (live) · WCBB · Iowa at Michigan St · 9:30 - 4th · Big Ten Network (YouTube TV)
-   2 lead changes and 3 ties · Lopsided so far
-3. **54 OK** (live) · NHL · Bruins at Blackhawks · 8:53 - 1st · ESPN+ (YouTube TV)
-   Tied right now · Toss-up (BOS 54%)
-4. **51 OK** (live) · CFB · Iowa at Notre Dame · 1:54 - 4th · TNT (YouTube TV, HBO Max)
-   IOWA in opponent territory · College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic · Ranked matchup (No. 3 vs No. 11)
-5. **49 OK** (likely 37–60 · 3% chance of Great) · NBA · Mavericks at Rockets · 5:30 PM PT · NBA TV (YouTube TV)
-   Two good teams by rating · Playoff race on the line for Mavericks (±11% odds) · Heavy favorite (−13.5): blowout risk
+1. **68 Good** (live) · CFB · Oklahoma at Wisconsin · Halftime · ABC (YouTube TV)
+   1 4th-down try in the last 10 minutes · Tied right now · Ethos Citrus Bowl
+2. **67 Good** (likely 55–78 · 16% chance of Great) · MCBB · Florida at Texas · 3:00 PM PT · ESPN2 (YouTube TV)
+   Coin-flip line (TEX −1.5) · Both ranked in the AP top 10 · Two top-5 teams by rating
+3. **62 OK** (likely 51–73 · 10% chance of Great) · MCBB · Vanderbilt at Tennessee · 5:00 PM PT · ESPN (YouTube TV)
+   Coin-flip line (VAN −2.5) · Two top-5 teams by rating · Ranked matchup (No. 5 vs No. 25) · Two slow-paced teams
+4. **61 OK** (live) · LIGA · Real Sociedad vs Osasuna · 54' · ESPN+ (YouTube TV)
+   4 shots in the last 15 minutes
+5. **59 OK** (likely 48–69 · 7% chance of Great) · WCBB · Maryland at Ohio State · 1:00 PM PT · Big Ten Network (YouTube TV)
+   Two top-5 teams by rating · Ranked matchup (No. 19 vs No. 21) · Two up-tempo teams · Close line (OSU −5.5)
 
 ## Favorites today
 
-No favorites play today.
+- ★ Liverpool · EPL · Liverpool vs Coventry · FT · USA Network (YouTube TV) · final 74 (Good) · Liverpool 2, Coventry 1
+- ★ USC Trojans (men) · MCBB · USC at Indiana · 11:00 AM PT · Not on your services · predicted 59 (likely 48–70)
+- ★ USC Trojans (women) · WCBB · Northwestern at USC · 2:00 PM PT · Not on your services · predicted 42 (likely 32–53)
+- ★ Los Angeles Lakers · NBA · Lakers at Bulls · 5:00 PM PT · Not on your services (local TV) · predicted 52 (likely 41–64)
+- ★ LA Kings · NHL · Devils at Kings · 6:00 PM PT · ESPN+ (YouTube TV) · predicted 53 (likely 41–65)
 
 ## Sleeper
 
-NHL · Devils at Ducks · 1:00 PM PT · ESPN+ (YouTube TV): 4% chance of Great (predicted 53, likely 41–65). Playoff race on the line for Ducks (±8% odds).
+MCBB · Michigan St at Nebraska · 12:45 PM PT · CBS (YouTube TV): 7% chance of Great (predicted 59, likely 48–70). Two top-5 teams by rating · Close line (NEB −3.5) · Ranked matchup (No. 4 vs No. 16).
 
 ## Skip
 
-NBA · Spurs at Wizards · 2:00 PM PT: Spurs −12.5: blowout risk (predicted 46, 60% chance of Dull).
+NFL · Chiefs at Chargers · 5:00 PM PT: Dead rubber: both eliminated (predicted 48, 56% chance of Dull).
 
-## Worth a replay (Thursday, December 31)
+## Worth a replay (Friday, January 1)
 
-1. **100 Great** (final) · WCBB · Duke at Virginia · Duke 90, Virginia 88 (OT)
-   Overtime · One play swung it 43% · Wild momentum swings
-2. **85 Great** (final) · WCBB · Oklahoma at Ole Miss · Oklahoma 77, Ole Miss 85
-   Decided in the final moments · Wild momentum swings · 16 lead changes and 8 ties, 9 in the 4th quarter
-3. **82 Good** (final) · NFL · Ravens at Bengals · Ravens 30, Bengals 37 (OT)
-   Overtime · Wild momentum swings · One play swung it 33%
-4. **76 Good** (final) · NHL · Avalanche at Mammoth · Avalanche 1, Mammoth 2
-   Decided in the final moments · Go-ahead score in the final seconds · One play swung it 45%
-5. **74 Good** (final) · CFB · Florida at Nebraska · Florida 18, Nebraska 22
-   Decided in the final moments · One play swung it 62% · Big momentum swings
+1. **71 Good** (final) · NHL · Panthers at Predators · Panthers 3, Predators 4 (SO)
+   Overtime · Shootout · One play swung it 48%
+2. **62 OK** (final) · WCBB · Iowa at Michigan St · Iowa 75, Michigan St 67
+   2 lead changes and 3 ties · Decided before the 4th quarter
+3. **61 OK** (final) · NHL · Devils at Ducks · Devils 1, Ducks 3
+   One play swung it 35% · 3rd period within a goal · 1 lead change and 1 tie, 2 in the 3rd period
+4. **56 OK** (final) · NBA · 76ers at Bucks · 76ers 113, Bucks 101
+   Decided in the 4th quarter · 3 lead changes and 6 ties
+5. **56 OK** (final) · CFB · Iowa at Notre Dame · Iowa 21, Notre Dame 34
+   College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic · Ranked matchup (No. 3 vs No. 11) · Decided before the 4th quarter
 
 ## Coming up
 
-- ◎ L1 · Friday, January 15 · Marseille vs Lille: Two top-20% teams · Big standings stakes
-- ◎ LIGA F · Sunday, February 21 · Real Madrid vs Barcelona: Two top-20% teams · Big standings stakes
-- ◎ NBA · Tuesday, March 2 · Timberwolves at Thunder: Two top-20% teams · Big standings stakes
+- ◎ NBA · Tuesday, January 5 · Timberwolves at Rockets: Two top-20% teams · Big standings stakes
+- ◎ Serie A · Saturday, January 9 · AS Roma vs Milan: Two top-20% teams · Big standings stakes
+- ◎ NHL · Saturday, January 9 · Stars at Kings: Big standings stakes · Favorite vs a quality opponent
+- ◎ Serie A · Sunday, January 10 · Como vs Lazio: Two top-20% teams · Big standings stakes
+- ◎ NBA · Wednesday, January 20 · Rockets at Timberwolves: Two top-20% teams · Big standings stakes
+- ◎ Serie A · Sunday, February 28 · Como vs Milan: Two top-20% teams · Big standings stakes
 
 Open the app: https://ncardet.github.io/ScoresApp/
